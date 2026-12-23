@@ -23,6 +23,22 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
   une fois l'association déclarée.
 - Le titre d'une vidéo sur le site : `src/data/videos.json`, rubrique `titles`.
 
+## Une page par vidéo longue
+
+- Chaque vidéo longue de la chaîne a sa page : `relaispopulaire.fr/video/<adresse>.html`, et
+  `relaispopulaire.fr/video/` les liste toutes. Elles se créent toutes seules, dans l’heure qui
+  suit la publication sur YouTube.
+- Le texte de la page est la **description YouTube** de la vidéo : pour corriger ou compléter une
+  page, modifier la description sur YouTube. Les lignes du type `00:38 Titre` deviennent le
+  sommaire cliquable ; les lignes de hashtags ne sont pas reprises.
+- Une vidéo dont la description fait moins de 120 caractères n’a pas de page (elle garde son lien
+  vers YouTube) : il suffit d’étoffer la description pour qu’elle en ait une.
+- L’adresse d’une page ne change plus, même si le titre change sur YouTube (`slug` dans
+  `src/data/latest.json`). Le titre affiché, lui, suit YouTube, ou `src/data/videos.json`,
+  rubrique `titles`.
+- Une vidéo supprimée de YouTube parmi les 15 dernières perd sa page automatiquement. Pour une
+  vidéo plus ancienne, retirer son bloc de `src/data/latest.json`, rubrique `long`.
+
 ## Référencement (Google, Bing, assistants IA)
 
 - Titre et description de chaque page (ce que Google affiche) : `build.py`, liste `PAGES`.
