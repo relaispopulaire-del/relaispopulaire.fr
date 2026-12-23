@@ -16,7 +16,7 @@
   <div class="container">
     <ul class="shorts-grid shorts-grid--list" aria-label="Derniers Shorts publiés">
       {% for s in page.listing %}
-      <li>{{ scard(s, dated=true, nav=true, sizes='(max-width: 700px) 46vw, (max-width: 1100px) 23vw, 170px') }}</li>
+      <li>{{ scard(s, dated=true, nav=true, eager=loop.index <= 2, sizes='(max-width: 700px) 46vw, (max-width: 1100px) 23vw, 170px') }}</li>
       {% endfor %}
     </ul>
   </div>
