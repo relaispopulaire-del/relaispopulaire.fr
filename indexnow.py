@@ -6,8 +6,8 @@ change, au lieu d'attendre leur prochain passage. La clé est publique : elle es
 dans src/data/site.json et publiée à la racine du site (<clé>.txt).
 
 Usage : python indexnow.py <dossier du site construit> [--all]
-- sans option : seulement les pages dont la date du sitemap est la plus récente
-  (nouvelles vidéos) ;
+- sans option : seulement les pages modifiées ces deux derniers jours d'après le
+  sitemap (nouvelles vidéos) ;
 - --all : toutes les pages du sitemap (après une modification du site).
 
 Écrit « key » et « urls » dans $GITHUB_OUTPUT ; l'envoi se fait dans
@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -30,7 +31,8 @@ def main():
     xml = (out_dir / "sitemap.xml").read_text(encoding="utf-8")
     pages = re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", xml)
     newest = max((d for _, d in pages), default="")
-    urls = [u for u, d in pages if everything or d == newest]
+    since = (date.fromisoformat(newest) - timedelta(days=1)).isoformat() if newest else ""
+    urls = [u for u, d in pages if everything or d >= since]
     if not (out_dir / f"{key}.txt").exists():
         key, urls = "", []  # pas de clé publiée : rien à signaler
     print(f"IndexNow : {len(urls)} page(s) à signaler.")
