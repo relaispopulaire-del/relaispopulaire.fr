@@ -29,10 +29,10 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
   `relaispopulaire.fr/actu/` présente les 14 derniers. Les pages se créent toutes seules, dans
   l’heure qui suit la publication sur YouTube, et restent en ligne ensuite (un lien partagé ne
   casse pas).
-- Une page contient le titre, la date, le lecteur et la **description YouTube** du Short. Un Short
-  sans description donne une page sans texte : pour qu’elle compte sur Google, écrire deux ou
-  trois phrases de description sur YouTube (qui, où, quand, quoi). La page se met à jour dans
-  l’heure, tant que le Short fait partie des 15 derniers.
+- Une page contient le titre, la date, le lecteur et un texte : l’**article** du Short s’il en a
+  un (voir « Un article par Short »), sinon sa **description YouTube**. Un Short sans article ni
+  description donne une page sans texte : pour qu’elle compte sur Google, écrire son article, ou
+  au moins deux ou trois phrases de description sur YouTube (qui, où, quand, quoi).
 - Google se voit proposer les 14 derniers Shorts, plus tous ceux dont la description fait au
   moins 120 caractères. Les autres pages restent accessibles mais ne lui sont pas proposées.
 - L’adresse d’une page ne change plus, même si le titre change sur YouTube (`slug` dans
@@ -43,6 +43,25 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
 - Les vidéos longues peuvent avoir leur page de la même façon (`relaispopulaire.fr/video/…`,
   avec sommaire cliquable) : c’est prêt mais désactivé. Pour l’activer, mettre `"long": true`
   dans `src/data/site.json`, rubrique `video_pages`.
+
+## Un article par Short
+
+- Le texte d’une page de Short vient d’un fichier `src/articles/<adresse>.md`, un par Short. Sans
+  fichier, la page affiche la description YouTube, comme avant.
+- En tête du fichier, entre deux lignes `---` : `id` (l’identifiant YouTube du Short), `titre`
+  (le titre de la page : il remplace celui de YouTube partout sur le site), `description` (le
+  résumé affiché par Google, 160 caractères au plus), `themes` (séparés par des virgules) et `maj`
+  (date de mise à jour, AAAA-MM-JJ).
+- Ensuite, le texte. Le premier paragraphe est le chapeau. `## ` ouvre un intertitre, `- ` une
+  ligne de liste, `> Quand : …` une ligne de l’encadré « en bref ». `**gras**`, `*italique*`,
+  `[texte](https://…)` pour un lien, `[texte](@identifiant YouTube)` pour un lien vers l’article
+  d’un autre Short. Les espaces avant `: ; ! ?` et dans les guillemets se règlent tout seuls.
+- Pour corriger un article : ouvrir le fichier sur GitHub, cliquer sur le crayon, modifier,
+  enregistrer. Le site se met à jour en quelques minutes.
+- Un Short qui a son article reste proposé à Google quand il n’est plus parmi les 14 derniers, et
+  reste listé sur `relaispopulaire.fr/actu/`, rubrique « Les articles précédents ».
+- Les noms et fonctions viennent des bandeaux des vidéos ; le reste, de ce qui est dit à l’image.
+  Ne rien ajouter qui ne soit ni dans la vidéo ni vérifié ailleurs.
 
 ## Référencement (Google, Bing, assistants IA)
 

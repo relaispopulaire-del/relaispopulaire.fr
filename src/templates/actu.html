@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
 {% from 'partials/macros.html' import icon, scard, cta_band %}
 {% block content %}
-{# Page d'un Short : le titre, le lecteur vertical (chargé au clic), la description YouTube s'il y en a une #}
+{# Page d'un Short : le titre, le lecteur vertical (chargé au clic), puis l'article (src/articles/…)
+   ou, à défaut, la description YouTube s'il y en a une #}
 {% set v = page.video %}
 {% set here = site.url ~ page.path %}
 
@@ -10,12 +11,15 @@
     <div class="short-page__head">
       <p class="kicker kicker--live"><a href="/actu/">L’actu en vidéo</a></p>
       <h1 class="display"{% if v.lang %} lang="{{ v.lang }}"{% endif %}>{{ v.title }}</h1>
-      <p class="watch__date">Publié le <time datetime="{{ v.published }}">{{ v.date_full }}</time> par Relais Populaire</p>
+      <p class="watch__date">Publié le <time datetime="{{ v.published }}">{{ v.date_full }}</time> par Relais Populaire{% if v.article and v.article.modified %} · mis à jour le <time datetime="{{ v.article.modified }}">{{ v.article.modified_full }}</time>{% endif %}</p>
+      {% if v.article and v.article.lede %}
+      <p class="article__lede">{{ v.article.lede }}</p>
+      {% endif %}
     </div>
 
     <div class="short-page__player">
       <div class="embed embed--video embed--short" data-watch-player>
-        <a class="vcard" href="{{ v.url }}" data-embed-video="{{ v.id }}" data-title="{{ v.title }}" data-thumb target="_blank" rel="noopener">
+        <a class="vcard" href="{{ v.url }}" data-embed-video="{{ v.id }}" data-title="{{ v.video_title }}" data-thumb target="_blank" rel="noopener">
           <img src="{{ v.thumb_sd }}" srcset="{{ v.srcset }}" sizes="(max-width: 860px) 92vw, 360px" alt="" width="270" height="480" decoding="async" fetchpriority="high" data-yt-thumb data-fallback="{{ v.thumb_hq }}">
           <span class="vcard__play">{{ icon('play') }}</span>
           <span class="visually-hidden">Lancer la vidéo</span>
@@ -25,7 +29,34 @@
     </div>
 
     <div class="short-page__more">
-      {% if v.paragraphs %}
+      {% if v.article %}
+      <div class="prose article">
+        {% if v.article.facts %}
+        <dl class="facts" aria-label="En bref">
+          {% for term, value in v.article.facts %}
+          <div><dt>{{ term }}</dt><dd>{{ value }}</dd></div>
+          {% endfor %}
+        </dl>
+        {% endif %}
+        {% for b in v.article.blocks %}
+        {% if b.type == 'h2' %}
+        <h2>{{ b.html }}</h2>
+        {% elif b.type == 'ul' %}
+        <ul>
+          {% for row in b.rows %}
+          <li>{{ row }}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p>{{ b.html }}</p>
+        {% endif %}
+        {% endfor %}
+        {% if v.article.themes %}
+        <p class="article__themes"><span>Thèmes</span> {{ v.article.themes|join(' · ') }}</p>
+        {% endif %}
+        <p class="article__note">Article de Relais Populaire, rédigé à partir de son reportage vidéo. Une erreur, une précision à apporter&#8239;? <a href="/contact.html">Écris-nous</a>.</p>
+      </div>
+      {% elif v.paragraphs %}
       <div class="prose">
         {% for par in v.paragraphs %}
         <p>{{ par }}</p>

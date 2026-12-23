@@ -1,26 +1,84 @@
 {% extends 'base.html' %}
 {% from 'partials/macros.html' import icon, scard, cta_band %}
 {% block content %}
-{# Les derniers Shorts, chacun avec sa page #}
+{# Les derniers Shorts : ceux qui ont leur article en liste (titre + résumé), les autres en vignettes #}
+{% set written = page.listing|selectattr('article')|list %}
+{% set plain = page.listing|rejectattr('article')|list %}
 
 <section class="page-hero">
   <span class="sphere" aria-hidden="true"></span>
   <div class="container">
     <p class="kicker kicker--live">L’actu en Shorts</p>
     <h1 class="display">Ce qui se passe, maintenant.</h1>
-    <p class="lead">Nos Shorts suivent l’actualité de la Martinique au jour le jour. Voici les {{ page.listing|length }} derniers&#8239;: chacun a sa page, à regarder et à partager.</p>
+    <p class="lead">Nos Shorts suivent l’actualité de la Martinique au jour le jour. Voici les {{ page.listing|length }} derniers&#8239;: chacun a sa page, avec la vidéo{% if written %} et l’article qui la raconte{% endif %}.</p>
   </div>
 </section>
 
-<section class="section section--tight" aria-label="Derniers Shorts">
+{% macro row(s, eager=false) -%}
+<li class="actu-row">
+  <a class="actu-row__thumb vcard vcard--short" href="{{ s.page }}" data-thumb tabindex="-1" aria-hidden="true">
+    <img src="{{ s.thumb_sd }}" srcset="{{ s.srcset_small }}" sizes="120px" alt="" width="270" height="480" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" data-yt-thumb data-fallback="{{ s.thumb_hq }}">
+    <span class="vcard__play">{{ icon('play') }}</span>
+  </a>
+  <div class="actu-row__body">
+    <p class="actu-row__date"><time datetime="{{ s.published }}">{{ s.date_full }}</time></p>
+    <h2 class="actu-row__title"><a href="{{ s.page }}">{{ s.title }}</a></h2>
+    <p class="actu-row__text">{{ s.summary }}</p>
+  </div>
+</li>
+{%- endmacro %}
+
+{% if written %}
+<section class="section section--tight" aria-label="Derniers articles">
   <div class="container">
-    <ul class="shorts-grid shorts-grid--list" aria-label="Derniers Shorts publiés">
-      {% for s in page.listing %}
-      <li>{{ scard(s, dated=true, nav=true, eager=loop.index <= 2, sizes='(max-width: 700px) 46vw, (max-width: 1100px) 23vw, 170px') }}</li>
+    <ul class="actu-list">
+      {% for s in written %}
+      {{ row(s, eager=loop.index <= 2) }}
       {% endfor %}
     </ul>
   </div>
 </section>
+{% endif %}
+
+{% if plain %}
+<section class="section section--tight" aria-labelledby="shorts-title">
+  <div class="container">
+    {% if written %}
+    <div class="section-head">
+      <div>
+        <p class="kicker kicker--live">En vidéo</p>
+        <h2 class="section-title" id="shorts-title">Les autres Shorts récents.</h2>
+      </div>
+    </div>
+    {% else %}
+    <h2 class="visually-hidden" id="shorts-title">Derniers Shorts publiés</h2>
+    {% endif %}
+    <ul class="shorts-grid shorts-grid--list" aria-label="Derniers Shorts publiés">
+      {% for s in plain %}
+      <li>{{ scard(s, dated=true, nav=true, eager=(not written) and loop.index <= 2, sizes='(max-width: 700px) 46vw, (max-width: 1100px) 23vw, 170px') }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if page.archive %}
+<section class="section section--tight" aria-labelledby="archive-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Déjà parus</p>
+        <h2 class="section-title" id="archive-title">Les articles précédents.</h2>
+      </div>
+    </div>
+    <ul class="actu-list">
+      {% for s in page.archive %}
+      {{ row(s) }}
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
 
 {{ cta_band('Ne rate aucune actu.', 'Abonne-toi à la chaîne : chaque nouveau Short et chaque enquête arrivent directement chez toi.', site.youtube_subscribe, 'S’abonner sur YouTube', site.youtube ~ '/shorts', 'Voir tous les Shorts', external=true) }}
 
