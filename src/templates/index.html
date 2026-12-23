@@ -207,7 +207,7 @@
         <div class="feature__body">
           <span class="badge">Dernière enquête</span>
           <h3>{{ main.title }}</h3>
-          <p>{% if main.blurb %}{{ main.blurb }}{% else %}{{ main.cat_label }} · publiée le <time datetime="{{ main.published }}">{{ main.date_label }}</time>.{% endif %}</p>
+          <p>{% if main.blurb %}{{ main.blurb }}{% else %}{{ main.cat_label }} · publiée le <time datetime="{{ main.published }}">{{ main.date_label }}</time>{% if not main.date_label.endswith('.') %}.{% endif %}{% endif %}</p>
           <div class="actions">
             <a class="btn btn--primary" href="{{ main.url }}" data-yt="{{ main.id }}" data-title="{{ main.title }}">{{ icon('play') }}Regarder</a>
             <a class="btn btn--ghost" href="{{ wa_link(main.title ~ ' — Relais Populaire', main.url) }}" data-share="whatsapp" data-share-url="{{ main.url }}" data-share-title="{{ main.title }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}WhatsApp</a>
@@ -221,7 +221,7 @@
         <ul class="feature__list">
           {% for v in long_latest[1:] %}<li>{{ mini(v) }}</li>{% endfor %}
         </ul>
-        <p class="feature__more"><span class="badge badge--ghost">Record</span><br><strong>« Violence en Martinique : pourquoi ? »</strong> <span class="muted">a dépassé les 90&#8239;000 vues.</span></p>
+        <p class="feature__more"><span class="badge badge--ghost">Record</span><br><strong>« Violence en Martinique : pourquoi ? »</strong> <span class="muted">a dépassé les 100&#8239;000 vues.</span></p>
       </div>
     </div>
   </div>
