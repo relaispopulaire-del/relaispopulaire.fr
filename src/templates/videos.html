@@ -36,6 +36,7 @@
         <p class="kicker">Pour aller plus loin</p>
         <h2 class="section-title" id="longues-title">Nos dernières enquêtes</h2>
       </div>
+      {% if library %}<a class="link-arrow" href="video/">Toutes les enquêtes {{ icon('arrow') }}</a>{% endif %}
     </div>
     <ul class="vgrid">
       {% for v in long_latest %}

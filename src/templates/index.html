@@ -194,19 +194,19 @@
         <p class="kicker">Pour aller plus loin</p>
         <h2 class="section-title" id="enquetes-title">Nos dernières enquêtes</h2>
       </div>
-      <a class="link-arrow" href="videos.html#longues">Toutes les vidéos {{ icon('arrow') }}</a>
+      {% if library %}<a class="link-arrow" href="video/">Toutes les enquêtes {{ icon('arrow') }}</a>{% else %}<a class="link-arrow" href="videos.html#longues">Toutes les vidéos {{ icon('arrow') }}</a>{% endif %}
     </div>
 
     <div class="feature">
       <article class="feature__main" data-reveal>
-        <a class="vcard" href="{{ main.url }}" data-yt="{{ main.id }}" data-title="{{ main.title }}" data-thumb>
+        <a class="vcard" href="{{ main.page or main.url }}" data-yt="{{ main.id }}" data-title="{{ main.title }}" data-thumb>
           <img src="{{ main.thumb_large }}" srcset="{{ main.srcset }}" sizes="(max-width: 860px) 92vw, 760px" alt="" width="1280" height="720" loading="lazy" decoding="async" data-yt-thumb data-fallback="{{ main.thumb_hq }}">
           <span class="vcard__play">{{ icon('play') }}</span>
           <span class="visually-hidden">Regarder la vidéo</span>
         </a>
         <div class="feature__body">
           <span class="badge">Dernière enquête</span>
-          <h3>{{ main.title }}</h3>
+          <h3>{% if main.page %}<a href="{{ main.page }}">{{ main.title }}</a>{% else %}{{ main.title }}{% endif %}</h3>
           <p>{% if main.blurb %}{{ main.blurb }}{% else %}{{ main.cat_label }} · publiée le <time datetime="{{ main.published }}">{{ main.date_label }}</time>{% if not main.date_label.endswith('.') %}.{% endif %}{% endif %}</p>
           <div class="actions">
             <a class="btn btn--primary" href="{{ main.url }}" data-yt="{{ main.id }}" data-title="{{ main.title }}">{{ icon('play') }}Regarder</a>

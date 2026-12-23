@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import icon, vitem, cta_band %}
+{% block content %}
+{# Toutes les vidéos longues qui ont leur page, de la plus récente à la plus ancienne #}
+
+<section class="page-hero">
+  <span class="sphere" aria-hidden="true"></span>
+  <div class="container">
+    <p class="kicker"><a href="/videos.html">Vidéos</a> <span aria-hidden="true">·</span> Enquêtes et reportages</p>
+    <h1 class="display">Toutes nos enquêtes.</h1>
+    <p class="lead">Enquêtes, reportages et entretiens tournés en Martinique&#8239;: nos vidéos longues, de la plus récente à la plus ancienne. Chacune a sa page, à regarder et à partager.</p>
+  </div>
+</section>
+
+<section class="section section--tight" aria-label="Liste des enquêtes">
+  <div class="container">
+    <ul class="vgrid">
+      {% for v in library %}
+      <li>{{ vitem(v, dated=true, nav=true) }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{{ cta_band('Ne rate aucune enquête.', 'Abonne-toi à la chaîne : chaque nouvelle enquête arrive directement chez toi.', site.youtube_subscribe, 'S’abonner sur YouTube', '/videos.html#shorts', 'Voir les Shorts', external=true) }}
+
+{% endblock %}

@@ -5,7 +5,7 @@
 
 {# ---------- Carte vidéo (titre en surimpression) ---------- #}
 {% macro vcard(v, sizes='(max-width: 920px) 72vw, 27vw', hidden=false, eager=false) -%}
-<a class="vcard" href="{{ v.url }}" data-yt="{{ v.id }}" data-title="{{ v.title }}" data-thumb{% if hidden %} tabindex="-1"{% endif %}>
+<a class="vcard" href="{{ v.page or v.url }}" data-yt="{{ v.id }}" data-title="{{ v.title }}" data-thumb{% if hidden %} tabindex="-1"{% endif %}>
   <img src="{{ v.thumb_sd }}" srcset="{{ v.srcset }}" sizes="{{ sizes }}" alt="" width="640" height="360" {% if not eager %}loading="lazy" {% endif %}decoding="async" data-yt-thumb data-fallback="{{ v.thumb_hq }}">
   <span class="vcard__play">{{ icon('play') }}</span>
   <span class="vcard__meta"><span class="vcard__title">{{ v.title }}</span></span>
@@ -22,9 +22,10 @@
 </a>
 {%- endmacro %}
 
-{# ---------- Élément de grille (titre sous l'image) ---------- #}
-{% macro vitem(v, dated=false) -%}
-<a class="vitem" href="{{ v.url }}" data-yt="{{ v.id }}" data-title="{{ v.title }}">
+{# ---------- Élément de grille (titre sous l'image) ----------
+   nav=true : le clic ouvre la page de la vidéo au lieu du lecteur en surimpression #}
+{% macro vitem(v, dated=false, nav=false) -%}
+<a class="vitem" href="{{ v.page or v.url }}"{% if not (nav and v.page) %} data-yt="{{ v.id }}" data-title="{{ v.title }}"{% endif %}>
   <span class="vcard" data-thumb>
     <img src="{{ v.thumb_sd }}" srcset="{{ v.srcset }}" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 400px" alt="" width="640" height="360" loading="lazy" decoding="async" data-yt-thumb data-fallback="{{ v.thumb_hq }}">
     <span class="vcard__play">{{ icon('play') }}</span>
@@ -36,7 +37,7 @@
 
 {# ---------- Miniature compacte ---------- #}
 {% macro mini(v) -%}
-<a class="mini" href="{{ v.url }}" data-yt="{{ v.id }}" data-title="{{ v.title }}">
+<a class="mini" href="{{ v.page or v.url }}" data-yt="{{ v.id }}" data-title="{{ v.title }}">
   <span class="vcard" data-thumb>
     <img src="{{ v.thumb_hq }}" srcset="{{ v.srcset }}" sizes="(max-width: 860px) 44vw, 220px" alt="" width="480" height="270" loading="lazy" decoding="async" data-yt-thumb data-fallback="{{ v.thumb_hq }}">
     <span class="vcard__play">{{ icon('play') }}</span>

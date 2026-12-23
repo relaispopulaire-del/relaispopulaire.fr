@@ -4,6 +4,7 @@
 Usage : python3 build.py
 - Lit les données dans src/data/*.json
 - Rend les gabarits Jinja2 de src/templates/
+- Crée une page par vidéo longue (dist/video/…), à partir de sa description YouTube
 - Copie les fichiers statiques et produit sitemap, robots, manifest, .htaccess
 """
 import base64
@@ -17,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from markupsafe import Markup
+from markupsafe import Markup, escape
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
@@ -35,11 +36,18 @@ latest = json.loads((SRC / "data" / "latest.json").read_text(encoding="utf-8"))
 MQ = timezone(timedelta(hours=-4))  # heure de la Martinique (UTC−4 toute l'année)
 NOW = datetime.now(MQ)
 MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+MONTHS_FULL = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+               "novembre", "décembre"]
 
 
 def date_label(iso):
     d = datetime.fromisoformat(iso).astimezone(MQ)
     return f"{d.day} {MONTHS[d.month - 1]}" + ("" if d.year == NOW.year else f" {d.year}")
+
+
+def date_full(iso):
+    d = datetime.fromisoformat(iso).astimezone(MQ)
+    return f"{'1er' if d.day == 1 else d.day} {MONTHS_FULL[d.month - 1]} {d.year}"
 
 
 # Titres YouTube → titres lisibles sur le site (émojis, hashtags, majuscule…)
@@ -56,11 +64,86 @@ def clean_title(t):
     t = re.sub(r"\s+", " ", t).strip(" -–—|")
     t = re.sub(r"\s+([,.…])", r"\1", t)
     t = re.sub(r"(?<![.…])\.$", "", t)                      # point final isolé
+    t = re.sub(r"(?<=\w)([?!])", r" \1", t)                # « quoi? » → « quoi ? »
     t = re.sub(r"(?i)\brelais populaire\b", "Relais Populaire", t)
     if t[:1].islower():
         t = t[0].upper() + t[1:]
     return t
 
+
+# ---------------------------------------------------------------- pages vidéo (une par vidéo longue)
+# La description YouTube devient le texte de la page. Les lignes « 00:38 Titre » forment le sommaire.
+URL_RE = re.compile(r"https?://[^\s<>\"']+")
+CHAPTER_RE = re.compile(r"^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s*[-–—:]?\s*(\S.*)$")
+HASHTAGS_RE = re.compile(r"(?:#[^\s#]+\s*)+")
+MIN_TEXT = 120  # en dessous, pas de page : la vidéo garde son lien vers YouTube
+
+
+def parse_description(text):
+    """Description YouTube → (paragraphes, chapitres). Un paragraphe est une liste de lignes."""
+    lines = [l.strip() for l in (text or "").splitlines()]
+    with_time = [l for l in lines if CHAPTER_RE.match(l)]
+    chapters, paragraphs, block = [], [], []
+    for line in lines + [""]:
+        m = CHAPTER_RE.match(line) if len(with_time) >= 2 else None
+        if m:
+            h, mi, sec, label = m.groups()
+            start = int(h or 0) * 3600 + int(mi) * 60 + int(sec)
+            shown = f"{int(h)}:{int(mi):02d}:{sec}" if h else f"{int(mi)}:{sec}"
+            chapters.append({"start": start, "time": shown, "label": label.strip()})
+        elif not line:
+            if block:
+                paragraphs.append(block)
+            block = []
+        elif not HASHTAGS_RE.fullmatch(line):  # les lignes de hashtags restent sur YouTube
+            block.append(line)
+    return paragraphs, chapters
+
+
+def plain_text(paragraphs):
+    """Texte continu, sans adresses web ni émojis (pour la description affichée par Google)."""
+    text = ""
+    for line in (l for par in paragraphs for l in par):
+        line = EMOJI.sub(" ", line).strip(" •·-–—➡▶►")
+        # garde la ponctuation qui suit une adresse web : « (https://…), chez » → « (), chez »
+        line = URL_RE.sub(lambda m: m.group(0)[len(m.group(0).rstrip(".,;:!?)»")):], line).strip()
+        if not line:
+            continue
+        text += line if not text else (" " if text[-1] in ".!?:;,…" else " – ") + line
+    text = re.sub(r"\(\s*\)", "", text)
+    text = re.sub(r"\s+([,.])", r"\1", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def shorten(text, limit=155):
+    """Coupe sur un mot entier, pour la description affichée par Google."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:–—-")
+    return cut + "…"
+
+
+def linkify(line):
+    """Ligne de texte → HTML sûr, avec les adresses web cliquables."""
+    out, pos = [], 0
+    for m in URL_RE.finditer(line):
+        url = m.group(0).rstrip(".,;:!?)»")
+        label = re.sub(r"^https?://(www\.)?", "", url).rstrip("/")
+        if len(label) > 44:
+            label = label[:42] + "…"
+        out.append(escape(line[pos:m.start()]))
+        out.append(Markup('<a href="{}" target="_blank" rel="nofollow noopener">{}</a>').format(url, label))
+        pos = m.start() + len(url)
+    out.append(escape(line[pos:]))
+    return Markup("").join(out)
+
+
+def has_page(v):
+    return bool(v.get("slug")) and len(plain_text(parse_description(v.get("description"))[0])) >= MIN_TEXT
+
+
+# Adresse de la page de chaque vidéo longue qui en a une : {identifiant YouTube: "/video/….html"}
+PAGE_OF = {v["id"]: f"/video/{v['slug']}.html" for v in latest["long"] if has_page(v)}
 
 CATS = {c["id"]: c["label"] for c in vdata["categories"]}
 VIDEOS = {v["id"]: v for v in vdata["videos"]}
@@ -86,6 +169,7 @@ for v in vdata["videos"]:
     v["cat_label"] = CATS[v["cat"]]
     v.update(video_thumbs(v["id"], v.get("thumb", "max")))
     v["url"] = f"https://www.youtube.com/watch?v={v['id']}"
+    v["page"] = PAGE_OF.get(v["id"])
 
 
 def short_item(s):
@@ -112,17 +196,44 @@ def short_item(s):
 def long_item(v):
     vid = v["id"]
     cur = VIDEOS.get(vid, {})
-    item = video_thumbs(vid, cur.get("thumb", "max"))
+    item = video_thumbs(vid, cur.get("thumb", "max" if v.get("maxres", True) else "sd"))
     item.update(
         id=vid,
         title=TITLES.get(vid) or clean_title(v["title"]),
         url=f"https://www.youtube.com/watch?v={vid}",
+        page=PAGE_OF.get(vid),
         cat_label=CATS.get(cur.get("cat"), "Vidéo"),
         blurb=cur.get("blurb"),
         published=v["published"],
         date_label=date_label(v["published"]),
     )
     return item
+
+
+def video_page_item(v):
+    """Tout ce qu'il faut pour la page d'une vidéo longue."""
+    item = long_item(v)
+    paragraphs, chapters = parse_description(v.get("description"))
+    # Un premier paragraphe qui ne fait que répéter le titre n'est pas réaffiché
+    same = lambda t: re.sub(r"\W+", "", t).lower()
+    if len(paragraphs) > 1 and same(" ".join(paragraphs[0])) in (same(v["title"]), same(item["title"])):
+        paragraphs = paragraphs[1:]
+    big = v.get("maxres", True) and VIDEOS.get(v["id"], {}).get("thumb", "max") == "max"
+    base = f"https://i.ytimg.com/vi/{v['id']}"
+    item.update(
+        curated=v["id"] in VIDEOS,
+        date_full=date_full(v["published"]),
+        paragraphs=[Markup("<br>").join(linkify(l) for l in par) for par in paragraphs],
+        chapters=chapters,
+        summary=shorten(plain_text(paragraphs)),
+        image=f"{base}/maxresdefault.jpg" if big else f"{base}/sddefault.jpg",
+        image_size=(1280, 720) if big else (640, 480),
+    )
+    return item
+
+
+# Bibliothèque : toutes les vidéos longues qui ont leur page, de la plus récente à la plus ancienne
+LIBRARY = [video_page_item(v) for v in latest["long"] if v["id"] in PAGE_OF]
 
 
 SHORTS = [short_item(s) for s in latest["shorts"]]
@@ -286,6 +397,36 @@ PAGES = [
 ]
 
 
+def related(i, n=3):
+    """Vidéos proposées sous une page : les voisines dans le temps (d'abord les précédentes)."""
+    order = [i + 1, i + 2, i - 1, i + 3, i - 2, i + 4, i - 3]
+    return [LIBRARY[j] for j in order if 0 <= j < len(LIBRARY)][:n]
+
+
+VIDEO_PAGES = []
+if LIBRARY:
+    VIDEO_PAGES.append({
+        "tpl": "video-index.html", "out": "video/index.html", "slug": "video-index", "nav": "videos",
+        "path": "/video/", "root": "/", "type": "CollectionPage",
+        "title": "Toutes nos enquêtes et reportages vidéo — Relais Populaire",
+        "description": "Enquêtes, reportages et entretiens de Relais Populaire en Martinique : toutes nos vidéos longues, de la plus récente à la plus ancienne.",
+        "crumbs": [("Vidéos", "/videos.html"), ("Enquêtes et reportages", "/video/")],
+        "priority": "0.7",
+    })
+for _i, _v in enumerate(LIBRARY):
+    VIDEO_PAGES.append({
+        "tpl": "video.html", "out": _v["page"].lstrip("/"), "slug": "video", "nav": "videos",
+        "path": _v["page"], "root": "/",
+        "title": _v["title"] + (" — Relais Populaire" if len(_v["title"]) <= 48 else ""),
+        "description": _v["summary"],
+        "crumbs": [("Enquêtes et reportages", "/video/"), (_v["title"], _v["page"])],
+        "priority": "0.6", "lastmod": _v["published"][:10],
+        "og_type": "video.other", "og_image": _v["image"], "og_image_w": _v["image_size"][0],
+        "og_image_h": _v["image_size"][1], "og_image_alt": _v["title"],
+        "video": _v, "related": related(_i),
+    })
+
+
 # Services proposés (page Collaborer et accueil) : titre, texte court (accueil), texte complet
 SERVICES = [
     ("Reportages & documentaires",
@@ -311,8 +452,10 @@ SERVICES = [
 
 def page_lastmod(page):
     """Date de dernière modification d'une page (sitemap et données structurées)."""
+    if page.get("lastmod"):
+        return max(page["lastmod"], site["updated"])
     fresh = max(site["updated"], latest.get("updated", "")[:10])
-    return fresh if page["slug"] in ("accueil", "videos", "live") else site["updated"]
+    return fresh if page["slug"] in ("accueil", "videos", "live", "video-index") else site["updated"]
 
 
 def jsonld(page):
@@ -365,18 +508,53 @@ def jsonld(page):
             "inLanguage": "fr-FR",
             "isPartOf": {"@id": f"{url}/#site"},
             "about": {"@id": org_id},
-            "primaryImageOfPage": {"@type": "ImageObject", "url": f"{url}/assets/img/og-image.jpg", "width": 1200, "height": 630},
+            "primaryImageOfPage": {
+                "@type": "ImageObject",
+                "url": page.get("og_image") or f"{url}/assets/img/og-image.jpg",
+                "width": page.get("og_image_w", 1200),
+                "height": page.get("og_image_h", 630),
+            },
             "dateModified": page_lastmod(page),
         },
     ]
-    if page.get("crumb"):
-        graph[-1]["breadcrumb"] = {"@id": f"{page_url}#fil"}
+    webpage = graph[-1]
+    crumbs = page.get("crumbs") or ([(page["crumb"], page["path"])] if page.get("crumb") else [])
+    if crumbs:
+        webpage["breadcrumb"] = {"@id": f"{page_url}#fil"}
         graph.append({
             "@type": "BreadcrumbList",
             "@id": f"{page_url}#fil",
+            "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": f"{url}/"}] + [
+                {"@type": "ListItem", "position": n, "name": name, "item": f"{url}{path}"}
+                for n, (name, path) in enumerate(crumbs, start=2)
+            ],
+        })
+    if page.get("video"):
+        v = page["video"]
+        base = f"https://i.ytimg.com/vi/{v['id']}"
+        webpage["mainEntity"] = {"@id": f"{page_url}#video"}
+        graph.append({
+            "@type": "VideoObject",
+            "@id": f"{page_url}#video",
+            "name": v["title"],
+            "description": v["summary"],
+            "thumbnailUrl": [v["image"], f"{base}/hqdefault.jpg"],
+            "uploadDate": v["published"],
+            "embedUrl": f"https://www.youtube.com/embed/{v['id']}",
+            "url": page_url,
+            "sameAs": v["url"],
+            "inLanguage": "fr",
+            "publisher": {"@id": org_id},
+        })
+    if page["slug"] == "video-index":
+        webpage["mainEntity"] = {"@id": f"{page_url}#liste"}
+        graph.append({
+            "@type": "ItemList",
+            "@id": f"{page_url}#liste",
+            "numberOfItems": len(LIBRARY),
             "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Accueil", "item": f"{url}/"},
-                {"@type": "ListItem", "position": 2, "name": page["crumb"], "item": page_url},
+                {"@type": "ListItem", "position": n, "name": v["title"], "url": f"{url}{v['page']}"}
+                for n, v in enumerate(LIBRARY, start=1)
             ],
         })
     if page["slug"] == "collaborer":
@@ -426,9 +604,10 @@ def llms_txt():
         if pg.get("sitemap", True):
             out.append(f"- [{pg['title']}]({url}{pg['path']}) : {pg['description']}")
     out += ["", "## Dernières enquêtes et reportages", ""]
-    for v in latest["long"][:12]:
+    for v in latest["long"][:20]:
         it = long_item(v)
-        out.append(f"- [{it['title']}]({it['url']}) — publié le {v['published'][:10]}")
+        link = f"{url}{it['page']}" if it["page"] else it["url"]
+        out.append(f"- [{it['title']}]({link}) — publié le {v['published'][:10]}")
     out += ["", "## Services (production vidéo en Martinique)", ""]
     for t, _short, long in SERVICES:
         out.append(f"- {t.replace('&', 'et')} : {long}")
@@ -502,6 +681,7 @@ def build():
         fb_share=fb_share,
         collab_refs=pick(vdata["collab_refs"]),
         services=SERVICES,
+        library=LIBRARY,
         verification=site.get("verification", {}),
         V=VIDEOS,
         v_css=v_css,
@@ -512,7 +692,7 @@ def build():
         logo_stacked_markup=svg_inline("stacked_current.svg", "ls"),
     )
 
-    for page in PAGES:
+    for page in PAGES + VIDEO_PAGES:
         tpl = env.get_template(page["tpl"])
         root = page.get("root", "")
         # Lien vers l'accueil : toujours l'adresse canonique « / », jamais « index.html »
@@ -520,11 +700,12 @@ def build():
         html = tpl.render(**ctx)
         html = re.sub(r"\n\s*\n+", "\n", html)
         html = french_spacing(html)
+        (DIST / page["out"]).parent.mkdir(parents=True, exist_ok=True)
         (DIST / page["out"]).write_text(html, encoding="utf-8")
 
     # sitemap
     urls = []
-    for p in PAGES:
+    for p in PAGES + VIDEO_PAGES:
         if p.get("sitemap", True):
             lastmod = page_lastmod(p)
             urls.append(
@@ -593,7 +774,7 @@ def build():
         "http://www.relaispopulaire.fr/* https://relaispopulaire.fr/:splat 301!\n",
         encoding="utf-8",
     )
-    print("OK — pages:", ", ".join(p["out"] for p in PAGES))
+    print("OK — pages:", ", ".join(p["out"] for p in PAGES), f"+ {len(LIBRARY)} pages vidéo")
     print("CSP hash:", HEAD_SCRIPT_HASH)
 
 

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import icon, vitem, cta_band %}
+{% block content %}
+{# Page d'une vidéo longue : le titre, le lecteur (chargé au clic), la description YouTube, d'autres vidéos #}
+{% set v = page.video %}
+{% set here = site.url ~ page.path %}
+
+<article>
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker"><a href="/video/">Enquêtes et reportages</a>{% if v.curated and v.cat_label != 'Enquêtes' %} <span aria-hidden="true">·</span> {{ v.cat_label }}{% endif %}</p>
+    <h1 class="display">{{ v.title }}</h1>
+    <p class="watch__date">Publié le <time datetime="{{ v.published }}">{{ v.date_full }}</time> par Relais Populaire</p>
+  </div>
+</section>
+
+<section class="section section--tight watch" aria-label="La vidéo">
+  <div class="container">
+    <div class="embed embed--video" data-watch-player>
+      <a class="vcard" href="{{ v.url }}" data-embed-video="{{ v.id }}" data-title="{{ v.title }}" data-thumb target="_blank" rel="noopener">
+        <img src="{{ v.thumb_large }}" srcset="{{ v.srcset }}" sizes="(max-width: 1340px) 94vw, 1280px" alt="" width="1280" height="720" decoding="async" fetchpriority="high" data-yt-thumb data-fallback="{{ v.thumb_hq }}">
+        <span class="vcard__play">{{ icon('play') }}</span>
+        <span class="visually-hidden">Lancer la vidéo</span>
+      </a>
+    </div>
+    <p class="watch__note">Le lecteur YouTube se charge uniquement quand tu cliques.</p>
+    <div class="live-actions">
+      <a class="btn btn--ghost" href="{{ wa_link(v.title ~ ' — Relais Populaire', here) }}" data-share="whatsapp" data-share-url="{{ here }}" data-share-title="{{ v.title }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}Partager sur WhatsApp</a>
+      <a class="btn btn--ghost" href="{{ fb_share(here) }}" data-share="facebook" data-share-url="{{ here }}" data-share-title="{{ v.title }}" target="_blank" rel="noopener">{{ icon('share') }}Facebook</a>
+      <a class="btn btn--ghost" href="{{ here }}" data-share="native" data-share-url="{{ here }}" data-share-title="{{ v.title }}">{{ icon('share') }}Autres</a>
+      <a class="btn btn--ghost" href="{{ v.url }}" target="_blank" rel="noopener">{{ icon('youtube') }}Voir sur YouTube</a>
+    </div>
+
+    <div class="watch__text{% if v.chapters %} watch__text--chapters{% endif %}">
+      <div class="prose">
+        <h2>À propos de cette vidéo</h2>
+        {% for par in v.paragraphs %}
+        <p>{{ par }}</p>
+        {% endfor %}
+      </div>
+      {% if v.chapters %}
+      <aside class="watch__aside" aria-labelledby="sommaire-title">
+        <h2 class="kicker" id="sommaire-title">Au sommaire</h2>
+        <ol class="chapters">
+          {% for c in v.chapters %}
+          <li><a href="{{ v.url }}&amp;t={{ c.start }}s" data-embed-video="{{ v.id }}" data-start="{{ c.start }}" data-title="{{ v.title }}" target="_blank" rel="noopener"><span class="chapters__t">{{ c.time }}</span><span>{{ c.label }}</span></a></li>
+          {% endfor %}
+        </ol>
+      </aside>
+      {% endif %}
+    </div>
+  </div>
+</section>
+</article>
+
+{% if page.related %}
+<section class="section section--tight" aria-labelledby="suite-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">À voir aussi</p>
+        <h2 class="section-title" id="suite-title">D’autres enquêtes</h2>
+      </div>
+      <a class="link-arrow" href="/video/">Toutes les enquêtes {{ icon('arrow') }}</a>
+    </div>
+    <ul class="vgrid">
+      {% for o in page.related %}
+      <li>{{ vitem(o, dated=true, nav=true) }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{{ cta_band('Ne rate aucune enquête.', 'Abonne-toi à la chaîne : chaque nouvelle enquête arrive directement chez toi.', site.youtube_subscribe, 'S’abonner sur YouTube', '/contact.html?objet=sujet', 'Proposer un sujet', external=true) }}
+
+{% endblock %}

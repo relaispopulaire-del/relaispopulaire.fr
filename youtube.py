@@ -8,11 +8,20 @@ Lit les flux publics de la chaîne (aucune clé d'API nécessaire) :
 Met à jour src/data/latest.json seulement si quelque chose a changé.
 En cas de souci réseau, les données précédentes sont conservées : le site
 se construit toujours.
+
+Pour les vidéos longues, le flux donne aussi la description : elle sert à
+créer la page de chaque vidéo sur le site (relaispopulaire.fr/video/…).
+Toutes les vidéos longues déjà vues sont conservées, pour que leurs pages
+restent en ligne ; chacune garde la même adresse (« slug ») même si son
+titre change ensuite sur YouTube.
 """
 import json
 import os
+import re
 import sys
 import time
+import unicodedata
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -26,14 +35,17 @@ FEED = "https://www.youtube.com/feeds/videos.xml?playlist_id={}"
 NS = {
     "atom": "http://www.w3.org/2005/Atom",
     "yt": "http://www.youtube.com/xml/schemas/2015",
+    "media": "http://search.yahoo.com/mrss/",
 }
-KEEP = {"shorts": 30, "long": 15}
+# Shorts : les 30 derniers suffisent. Vidéos longues : on garde tout (une page par vidéo).
+KEEP = {"shorts": 30, "long": 500}
+UA = {"User-Agent": "Mozilla/5.0 (relaispopulaire.fr)"}
 
 
-def fetch(playlist_id: str):
+def fetch(playlist_id: str, with_description: bool = False):
     """Renvoie la liste des vidéos du flux, ou None si le flux est indisponible."""
     url = FEED.format(playlist_id)
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (relaispopulaire.fr)"})
+    req = urllib.request.Request(url, headers=UA)
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
@@ -44,7 +56,11 @@ def fetch(playlist_id: str):
                 title = entry.findtext("atom:title", default="", namespaces=NS).strip()
                 published = entry.findtext("atom:published", default="", namespaces=NS).strip()
                 if vid and title and published:
-                    items.append({"id": vid, "title": title, "published": published})
+                    item = {"id": vid, "title": title, "published": published}
+                    if with_description:
+                        desc = entry.findtext("media:group/media:description", default="", namespaces=NS)
+                        item["description"] = desc.replace("\r\n", "\n").strip()
+                    items.append(item)
             return items
         except Exception as exc:  # réseau, XML invalide…
             print(f"::warning::Flux {playlist_id} indisponible (essai {attempt + 1}) : {exc}")
@@ -64,13 +80,64 @@ def merge(fresh, previous, keep):
     return items[:keep]
 
 
+def slugify(text: str) -> str:
+    """« VIOLENCE en Martinique : POURQUOI ? » → « violence-en-martinique-pourquoi »."""
+    t = text.lower()
+    for a, b in (("œ", "oe"), ("æ", "ae"), ("ß", "ss"), ("’", "'"), ("&", " et ")):
+        t = t.replace(a, b)
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode("ascii")
+    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+    if len(t) > 70:  # coupe sur un mot entier, sans finir sur « de », « au », « l »…
+        t = t[:70].rsplit("-", 1)[0]
+        while "-" in t and len(t.rsplit("-", 1)[1]) <= 2:
+            t = t.rsplit("-", 1)[0]
+    return t or "video"
+
+
+def has_maxres(video_id: str):
+    """La grande miniature (1280×720) existe-t-elle ? None si on n'a pas pu vérifier."""
+    req = urllib.request.Request(f"https://i.ytimg.com/vi/{video_id}/maxresdefault.jpg", headers=UA, method="HEAD")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return resp.status == 200
+    except urllib.error.HTTPError as exc:
+        return False if exc.code == 404 else None
+    except Exception:
+        return None
+
+
+def complete_long(items, previous):
+    """Adresse stable (slug) et taille de miniature pour chaque vidéo longue."""
+    known = {v["id"]: v for v in previous}
+    for v in items:
+        for key in ("slug", "maxres"):
+            if key not in v and key in known.get(v["id"], {}):
+                v[key] = known[v["id"]][key]
+    used = {v["slug"] for v in items if v.get("slug")}
+    for v in sorted(items, key=lambda v: v["published"]):  # les plus anciennes d'abord
+        if not v.get("slug"):
+            base = slug = slugify(v["title"])
+            n = 2
+            while slug in used:
+                slug = f"{base}-{n}"
+                n += 1
+            v["slug"] = slug
+            used.add(slug)
+        if "maxres" not in v:
+            found = has_maxres(v["id"])
+            if found is not None:
+                v["maxres"] = found
+    return items
+
+
 def main():
     previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     suffix = SITE["youtube_channel_id"][2:]
     data = {
         "shorts": merge(fetch("UUSH" + suffix), previous.get("shorts", []), KEEP["shorts"]),
-        "long": merge(fetch("UULF" + suffix), previous.get("long", []), KEEP["long"]),
+        "long": merge(fetch("UULF" + suffix, with_description=True), previous.get("long", []), KEEP["long"]),
     }
+    data["long"] = complete_long(data["long"], previous.get("long", []))
     changed = any(data[k] != previous.get(k) for k in data)
     if changed:
         data = {"updated": datetime.now(timezone.utc).replace(microsecond=0).isoformat(), **data}

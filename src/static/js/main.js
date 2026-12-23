@@ -263,6 +263,32 @@
     });
   });
 
+  /* Page d'une vidéo : le lecteur se charge dans la page, au clic sur l'image
+     ou sur un chapitre du sommaire (la lecture démarre alors au bon moment) */
+  var watchBox = $('[data-watch-player]');
+  if (watchBox) {
+    $$('[data-embed-video]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        if (isLocalFile || isPreview) return; // ouvre YouTube directement
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        var start = parseInt(btn.getAttribute('data-start'), 10) || 0;
+        var iframe = document.createElement('iframe');
+        iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(btn.getAttribute('data-embed-video')) +
+          '?autoplay=1&rel=0&playsinline=1' + (start ? '&start=' + start : '');
+        iframe.title = 'Vidéo : ' + (btn.getAttribute('data-title') || 'Relais Populaire');
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+        iframe.setAttribute('allowfullscreen', '');
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        watchBox.textContent = '';
+        watchBox.appendChild(iframe);
+        if (!watchBox.contains(btn) && watchBox.scrollIntoView) {
+          watchBox.scrollIntoView({ behavior: motionOn() ? 'smooth' : 'auto', block: 'center' });
+        }
+      });
+    });
+  }
+
   /* Serveur de live RPM : dès qu'un direct commence, le site le met au premier plan.
      - accueil : le lecteur et le chat apparaissent tout en haut de la page ;
      - toutes les pages : pastille rouge « En direct » dans l'en-tête ;
