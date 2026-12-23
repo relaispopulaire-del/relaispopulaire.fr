@@ -225,48 +225,55 @@ PAGES = [
     {
         "tpl": "index.html", "out": "index.html", "slug": "accueil", "path": "/",
         "title": "Relais Populaire — le média qui raconte la Martinique",
-        "description": "L’actu de la Martinique filmée sur le terrain : formats courts chaque jour, enquêtes et portraits. Relais Populaire donne la parole aux habitants de la Martinique, de la Caraïbe et de la diaspora.",
+        "description": "Média indépendant martiniquais : l’actu de la Martinique filmée sur le terrain chaque jour, des enquêtes, des reportages et des portraits. Sé ta nou.",
         "priority": "1.0",
     },
     {
         "tpl": "videos.html", "out": "videos.html", "slug": "videos", "path": "/videos.html",
-        "title": "Vidéos et enquêtes — Relais Populaire",
+        "title": "Enquêtes, reportages et vidéos en Martinique — Relais Populaire",
+        "crumb": "Vidéos", "type": "CollectionPage",
         "description": "Les derniers Shorts qui font l’actu en Martinique, nos enquêtes et nos reportages : jeunesse, quartiers, mémoire, montagne Pelée, sport.",
         "priority": "0.9",
     },
     {
         "tpl": "live.html", "out": "live.html", "slug": "live", "path": "/live.html",
-        "title": "Le live — Relais Populaire en direct",
-        "description": "Suis Relais Populaire en direct depuis le terrain en Martinique. Quand nous sommes en live, le direct s’affiche ici ; sinon, retrouve notre dernier live en replay.",
+        "title": "Le live en direct de Martinique — Relais Populaire",
+        "description": "Relais Populaire en direct depuis le terrain, en Martinique : le live s’affiche ici dès qu’il commence. Sinon, retrouve notre dernier direct en replay.",
+        "crumb": "Live",
         "priority": "0.8",
     },
     {
         "tpl": "le-media.html", "out": "le-media.html", "slug": "le-media", "path": "/le-media.html",
         "title": "Le média, notre démarche et notre charte — Relais Populaire",
+        "crumb": "Le média", "type": "AboutPage",
         "description": "Relais Populaire Média, média indépendant martiniquais : qui nous sommes, notre démarche de terrain et notre charte éditoriale.",
         "priority": "0.8",
     },
     {
         "tpl": "collaborer.html", "out": "collaborer.html", "slug": "collaborer", "path": "/collaborer.html",
-        "title": "Collaborer : reportage, film, captation — Relais Populaire",
-        "description": "Reportages, portraits, captation d’événements, formats réseaux, images aériennes : Relais Populaire met son regard et ses moyens au service de vos projets.",
+        "title": "Production vidéo et captation en Martinique — Relais Populaire",
+        "description": "Production audiovisuelle en Martinique : reportages, films de présentation, captation d’événements, formats courts pour les réseaux et images par drone.",
+        "crumb": "Collaborer",
         "priority": "0.8",
     },
     {
         "tpl": "contact.html", "out": "contact.html", "slug": "contact", "path": "/contact.html",
-        "title": "Contact — Relais Populaire",
+        "title": "Contact : proposer un sujet ou un projet — Relais Populaire",
+        "crumb": "Contact", "type": "ContactPage",
         "description": "Proposer un sujet, témoigner, lancer un projet ou exercer un droit de réponse : écrivez à la rédaction de Relais Populaire.",
         "priority": "0.7",
     },
     {
         "tpl": "mentions-legales.html", "out": "mentions-legales.html", "slug": "mentions", "path": "/mentions-legales.html",
         "title": "Mentions légales — Relais Populaire",
+        "crumb": "Mentions légales",
         "description": "Mentions légales de relaispopulaire.fr : éditeur, directeur de la publication, hébergeur, propriété intellectuelle et droit de réponse.",
         "priority": "0.3",
     },
     {
         "tpl": "confidentialite.html", "out": "confidentialite.html", "slug": "confidentialite", "path": "/confidentialite.html",
         "title": "Confidentialité — Relais Populaire",
+        "crumb": "Confidentialité",
         "description": "Politique de confidentialité de relaispopulaire.fr : aucun cookie, aucun traceur, vidéos YouTube chargées uniquement au clic.",
         "priority": "0.3",
     },
@@ -279,12 +286,44 @@ PAGES = [
 ]
 
 
+# Services proposés (page Collaborer et accueil) : titre, texte court (accueil), texte complet
+SERVICES = [
+    ("Reportages & documentaires",
+     "Raconter un projet, un territoire, une action de terrain.",
+     "Raconter un projet, un territoire, une action de terrain, avec le format qui fait notre force : 15 à 20 minutes au plus près des gens."),
+    ("Portraits & films de présentation",
+     "Mettre en lumière une personne, une structure, un savoir-faire.",
+     "Mettre en lumière une personne, une structure, un savoir-faire ou un produit du péyi."),
+    ("Captation d’événements",
+     "Sport, culture, conférences : tournage, interviews, montage.",
+     "Sport, culture, conférences, lancements : tournage, interviews et montage, livrés rapidement."),
+    ("Formats courts pour les réseaux",
+     "Shorts, Reels, Stories : des vidéos pensées pour être partagées.",
+     "Shorts, Reels, Stories : des vidéos verticales pensées pour être vues et partagées."),
+    ("Images aériennes",
+     "Des prises de vue par drone pour révéler un lieu ou un événement.",
+     "Des prises de vue par drone pour révéler un lieu, un chantier ou un événement."),
+    ("Affiches & visuels",
+     "Flyers, affiches, miniatures et identité visuelle.",
+     "Flyers, affiches, miniatures et identité visuelle pour accompagner vos communications."),
+]
+
+
+def page_lastmod(page):
+    """Date de dernière modification d'une page (sitemap et données structurées)."""
+    fresh = max(site["updated"], latest.get("updated", "")[:10])
+    return fresh if page["slug"] in ("accueil", "videos", "live") else site["updated"]
+
+
 def jsonld(page):
+    """Données structurées schema.org : le média, le site, la page, son fil d'Ariane."""
     url = site["url"]
+    org_id = f"{url}/#organisation"
+    page_url = f"{url}{page['path']}"
     graph = [
         {
             "@type": "NewsMediaOrganization",
-            "@id": f"{url}/#organisation",
+            "@id": org_id,
             "name": site["org"],
             "alternateName": [site["name"], site["short"]],
             "url": f"{url}/",
@@ -293,9 +332,17 @@ def jsonld(page):
             "slogan": site["slogan"],
             "description": site["description"],
             "email": site["email"],
+            "address": {"@type": "PostalAddress", "addressRegion": "Martinique", "addressCountry": "MQ"},
             "areaServed": ["Martinique", "Caraïbe", "France"],
             "knowsLanguage": ["fr", "gcf"],
-            "sameAs": [s["url"] for s in site["socials"] if s.get("url")],
+            "sameAs": [s["url"] for s in site["socials"] if s.get("url")] + site.get("same_as", []),
+            "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "Rédaction",
+                "email": site["email"],
+                "url": f"{url}/contact.html",
+                "availableLanguage": ["fr", "gcf"],
+            },
             "publishingPrinciples": f"{url}/le-media.html#charte",
             "correctionsPolicy": f"{url}/le-media.html#charte",
         },
@@ -304,22 +351,92 @@ def jsonld(page):
             "@id": f"{url}/#site",
             "url": f"{url}/",
             "name": site["name"],
+            "alternateName": [site["org"], site["short"]],
+            "description": site["description"],
             "inLanguage": "fr-FR",
-            "publisher": {"@id": f"{url}/#organisation"},
+            "publisher": {"@id": org_id},
         },
         {
-            "@type": "WebPage",
-            "@id": f"{url}{page['path']}#page",
-            "url": f"{url}{page['path']}",
+            "@type": page.get("type", "WebPage"),
+            "@id": f"{page_url}#page",
+            "url": page_url,
             "name": page["title"],
             "description": page["description"],
             "inLanguage": "fr-FR",
             "isPartOf": {"@id": f"{url}/#site"},
-            "about": {"@id": f"{url}/#organisation"},
+            "about": {"@id": org_id},
+            "primaryImageOfPage": {"@type": "ImageObject", "url": f"{url}/assets/img/og-image.jpg", "width": 1200, "height": 630},
+            "dateModified": page_lastmod(page),
         },
     ]
+    if page.get("crumb"):
+        graph[-1]["breadcrumb"] = {"@id": f"{page_url}#fil"}
+        graph.append({
+            "@type": "BreadcrumbList",
+            "@id": f"{page_url}#fil",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Accueil", "item": f"{url}/"},
+                {"@type": "ListItem", "position": 2, "name": page["crumb"], "item": page_url},
+            ],
+        })
+    if page["slug"] == "collaborer":
+        graph.append({
+            "@type": "Service",
+            "@id": f"{page_url}#services",
+            "name": "Production vidéo en Martinique",
+            "serviceType": "Production audiovisuelle",
+            "description": page["description"],
+            "url": page_url,
+            "provider": {"@id": org_id},
+            "areaServed": {"@type": "AdministrativeArea", "name": "Martinique"},
+            "hasOfferCatalog": {
+                "@type": "OfferCatalog",
+                "name": "Services de Relais Populaire",
+                "itemListElement": [
+                    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": t.replace("&", "et"), "description": long}}
+                    for t, _short, long in SERVICES
+                ],
+            },
+        })
     data = {"@context": "https://schema.org", "@graph": graph}
     return Markup(json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
+
+
+def llms_txt():
+    """Fiche d'identité du média, lisible par une machine (format llms.txt, en Markdown)."""
+    url = site["url"]
+    out = [
+        f"# {site['name']}",
+        "",
+        f"> {site['description']}",
+        "",
+        f"{site['org']} ({site['short']}) publie chaque jour des vidéos courtes sur l’actualité de la Martinique, "
+        "et régulièrement des enquêtes et des reportages de 15 à 20 minutes, tournés sur le terrain. "
+        f"Sa devise : « {site['slogan']} » (« c’est à nous », en créole martiniquais).",
+        "",
+        "- Territoire : Martinique, Caraïbe, Hexagone, diaspora",
+        "- Langues : français et créole martiniquais",
+        f"- Audience : plus de {STATS['followers_label']} abonnés cumulés sur {STATS['networks_label']}",
+        f"- Contact : {site['email']}",
+        "",
+        "## Pages du site",
+        "",
+    ]
+    for pg in PAGES:
+        if pg.get("sitemap", True):
+            out.append(f"- [{pg['title']}]({url}{pg['path']}) : {pg['description']}")
+    out += ["", "## Dernières enquêtes et reportages", ""]
+    for v in latest["long"][:12]:
+        it = long_item(v)
+        out.append(f"- [{it['title']}]({it['url']}) — publié le {v['published'][:10]}")
+    out += ["", "## Services (production vidéo en Martinique)", ""]
+    for t, _short, long in SERVICES:
+        out.append(f"- {t.replace('&', 'et')} : {long}")
+    out += ["", "## Réseaux", ""]
+    for soc in site["socials"]:
+        if soc.get("url"):
+            out.append(f"- [{soc['name']} {soc['handle']}]({soc['url']})")
+    return "\n".join(out) + "\n"
 
 
 def wa_link(text, url):
@@ -384,6 +501,8 @@ def build():
         rpm_live=RPM_LIVE,
         fb_share=fb_share,
         collab_refs=pick(vdata["collab_refs"]),
+        services=SERVICES,
+        verification=site.get("verification", {}),
         V=VIDEOS,
         v_css=v_css,
         v_js=v_js,
@@ -395,7 +514,9 @@ def build():
 
     for page in PAGES:
         tpl = env.get_template(page["tpl"])
-        ctx = dict(page=page, root=page.get("root", ""), jsonld=jsonld(page))
+        root = page.get("root", "")
+        # Lien vers l'accueil : toujours l'adresse canonique « / », jamais « index.html »
+        ctx = dict(page=page, root=root, home=root or "./", jsonld=jsonld(page))
         html = tpl.render(**ctx)
         html = re.sub(r"\n\s*\n+", "\n", html)
         html = french_spacing(html)
@@ -403,10 +524,9 @@ def build():
 
     # sitemap
     urls = []
-    fresh = max(site["updated"], latest.get("updated", "")[:10])
     for p in PAGES:
         if p.get("sitemap", True):
-            lastmod = fresh if p["slug"] in ("accueil", "videos", "live") else site["updated"]
+            lastmod = page_lastmod(p)
             urls.append(
                 f"  <url><loc>{site['url']}{p['path']}</loc><lastmod>{lastmod}</lastmod>"
                 f"<priority>{p['priority']}</priority></url>"
@@ -417,6 +537,13 @@ def build():
         encoding="utf-8",
     )
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /galerie/\n\nSitemap: {site['url']}/sitemap.xml\n", encoding="utf-8")
+
+    # Présentation du média en texte simple, pour les assistants IA qui la lisent (llms.txt)
+    (DIST / "llms.txt").write_text(llms_txt(), encoding="utf-8")
+
+    # IndexNow : clé publique qui permet de signaler les pages à Bing et aux moteurs associés
+    if site.get("indexnow_key"):
+        (DIST / f"{site['indexnow_key']}.txt").write_text(site["indexnow_key"], encoding="utf-8")
 
     manifest = {
         "name": "Relais Populaire",

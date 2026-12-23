@@ -240,15 +240,7 @@
       </div>
     </div>
     <ul class="rows" data-reveal>
-      {% set services = [
-        ('Reportages & documentaires', 'Raconter un projet, un territoire, une action de terrain.'),
-        ('Portraits & films de présentation', 'Mettre en lumière une personne, une structure, un savoir-faire.'),
-        ('Captation d’événements', 'Sport, culture, conférences : tournage, interviews, montage.'),
-        ('Formats courts pour les réseaux', 'Shorts, Reels, Stories : des vidéos pensées pour être partagées.'),
-        ('Images aériennes', 'Des prises de vue par drone pour révéler un lieu ou un événement.'),
-        ('Affiches & visuels', 'Flyers, affiches, miniatures et identité visuelle.')
-      ] %}
-      {% for t, d in services %}
+      {% for t, d, _long in services %}
       <li><a class="row" href="collaborer.html#services"><span class="row__num">0{{ loop.index }}</span><span class="row__title">{{ t }}<span class="row__text">{{ d }}</span></span>{{ icon('arrow') }}</a></li>
       {% endfor %}
     </ul>

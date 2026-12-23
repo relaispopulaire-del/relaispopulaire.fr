@@ -23,6 +23,18 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
   une fois l'association déclarée.
 - Le titre d'une vidéo sur le site : `src/data/videos.json`, rubrique `titles`.
 
+## Référencement (Google, Bing, assistants IA)
+
+- Titre et description de chaque page (ce que Google affiche) : `build.py`, liste `PAGES`.
+- Données structurées (schema.org : le média, chaque page, le fil d’Ariane, les services) :
+  `build.py`, fonction `jsonld`. Les services de la page Collaborer sont dans `SERVICES`.
+- Codes de validation Google Search Console et Bing Webmaster Tools : `src/data/site.json`,
+  rubrique `verification`. Coller le code, publier, puis cliquer sur « Valider » chez Google ou Bing.
+- `sitemap.xml`, `robots.txt` et `llms.txt` (fiche du média pour les assistants IA) sont
+  générés à chaque construction.
+- IndexNow : à chaque publication, les pages mises à jour sont signalées à Bing et aux moteurs
+  associés (`indexnow.py` ; clé publique `indexnow_key` dans `site.json`).
+
 ## Construire en local
 
 ```

@@ -5,9 +5,9 @@
 <section class="page-hero">
   <span class="sphere" aria-hidden="true"></span>
   <div class="container">
-    <p class="kicker">Collaborer</p>
+    <p class="kicker">Production vidéo · Martinique</p>
     <h1 class="display">Pourquoi pas nous&#8239;?</h1>
-    <p class="lead">Associations, entreprises, artistes, institutions&#8239;: confiez-nous vos images. Notre regard documentaire, notre audience et nos moyens de production au service de vos projets.</p>
+    <p class="lead">Associations, entreprises, artistes, institutions&#8239;: confiez-nous vos images. Relais Populaire, c’est aussi une équipe de production audiovisuelle en Martinique&#8239;: notre regard documentaire, notre audience et nos moyens au service de vos projets.</p>
     <div class="actions page-hero__actions">
       <a class="btn btn--primary" href="contact.html?objet=partenariat">Parlons de votre projet</a>
       <a class="btn btn--ghost" href="#realisations">Voir des réalisations</a>
@@ -23,15 +23,7 @@
       <p class="lead">Du court format pour les réseaux au documentaire de 20 minutes, on adapte l’écriture et le dispositif à votre objectif.</p>
     </div>
     <ul class="rows" data-reveal>
-      {% set services = [
-        ('Reportages & documentaires', 'Raconter un projet, un territoire, une action de terrain, avec le format qui fait notre force : 15 à 20 minutes au plus près des gens.'),
-        ('Portraits & films de présentation', 'Mettre en lumière une personne, une structure, un savoir-faire ou un produit du péyi.'),
-        ('Captation d’événements', 'Sport, culture, conférences, lancements : tournage, interviews et montage, livrés rapidement.'),
-        ('Formats courts pour les réseaux', 'Shorts, Reels, Stories : des vidéos verticales pensées pour être vues et partagées.'),
-        ('Images aériennes', 'Des prises de vue par drone pour révéler un lieu, un chantier ou un événement.'),
-        ('Affiches & visuels', 'Flyers, affiches, miniatures et identité visuelle pour accompagner vos communications.')
-      ] %}
-      {% for t, d in services %}
+      {% for t, _short, d in services %}
       <li><div class="row"><span class="row__num">0{{ loop.index }}</span><span class="row__title">{{ t }}<span class="row__text">{{ d }}</span></span></div></li>
       {% endfor %}
     </ul>

@@ -38,5 +38,10 @@
     "host_phone": "+1 877 448 4820",
     "registrar": "IONOS SARL, 7 place de la Gare, BP 70109, 57201 Sarreguemines Cedex, France"
   },
-  "updated": "2026-10-05"
+  "verification": {
+    "google": "",
+    "bing": ""
+  },
+  "indexnow_key": "b2410e3a0b36cdc970608c28356eb414",
+  "updated": "2026-12-23"
 }

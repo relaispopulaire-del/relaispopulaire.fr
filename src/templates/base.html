@@ -7,7 +7,13 @@
 <title>{{ page.title }}</title>
 <meta name="description" content="{{ page.description }}">
 <link rel="canonical" href="{{ site.url }}{{ page.path }}">
-<meta name="robots" content="{{ page.robots or 'index, follow, max-image-preview:large' }}">
+<meta name="robots" content="{{ page.robots or 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
+{% if verification.google %}
+<meta name="google-site-verification" content="{{ verification.google }}">
+{% endif %}
+{% if verification.bing %}
+<meta name="msvalidate.01" content="{{ verification.bing }}">
+{% endif %}
 <meta name="theme-color" content="#050605">
 <meta name="color-scheme" content="dark">
 <meta name="author" content="{{ site.org }}">
@@ -39,14 +45,14 @@
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="brand" href="{{ root }}index.html" aria-label="Relais Populaire, retour à l’accueil">{{ logo_horiz_markup }}</a>
+    <a class="brand" href="{{ home }}" aria-label="Relais Populaire, retour à l’accueil">{{ logo_horiz_markup }}</a>
     <nav class="nav" aria-label="Navigation principale">
       {% for item in nav %}
       <a href="{{ root }}{{ item.href }}"{% if item.slug == 'live' %} class="nav__live"{% endif %}{% if item.slug == page.slug %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
     </nav>
     <div class="header-actions">
-      {% if rpm_live %}<a class="live-pill" href="{{ root }}{% if page.slug == 'accueil' %}#en-direct{% else %}index.html#en-direct{% endif %}" data-live-pill aria-label="Relais Populaire est en direct : regarder" hidden>En direct</a>{% endif %}
+      {% if rpm_live %}<a class="live-pill" href="{% if page.slug != 'accueil' %}{{ home }}{% endif %}#en-direct" data-live-pill aria-label="Relais Populaire est en direct : regarder" hidden>En direct</a>{% endif %}
       <button class="icon-btn motion-toggle" type="button" data-motion-toggle aria-label="Mettre les animations en pause" title="Mettre les animations en pause">{{ icon('pause', 'icon-pause') }}{{ icon('play', 'icon-play') }}</button>
       <a class="btn btn--green btn--sm" href="{{ site.youtube_subscribe }}" target="_blank" rel="noopener">{{ icon('youtube') }}S’abonner</a>
       <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="Ouvrir le menu"><span class="bars" aria-hidden="true"></span></button>
@@ -56,7 +62,7 @@
 
 <div class="mobile-menu" id="mobile-menu">
   <nav aria-label="Navigation mobile">
-    <a href="{{ root }}index.html"{% if page.slug == 'accueil' %} aria-current="page"{% endif %}>Accueil {{ icon('arrow') }}</a>
+    <a href="{{ home }}"{% if page.slug == 'accueil' %} aria-current="page"{% endif %}>Accueil {{ icon('arrow') }}</a>
     {% for item in nav %}
     <a href="{{ root }}{{ item.href }}"{% if item.slug == 'live' %} class="nav__live"{% endif %}{% if item.slug == page.slug %} aria-current="page"{% endif %}>{% if item.slug == 'live' %}Voir le live{% else %}{{ item.label }}{% endif %} {{ icon('arrow') }}</a>
     {% endfor %}
@@ -78,13 +84,13 @@
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a href="{{ root }}index.html" aria-label="Relais Populaire, retour à l’accueil">{{ logo_stacked_markup }}</a>
+        <a href="{{ home }}" aria-label="Relais Populaire, retour à l’accueil">{{ logo_stacked_markup }}</a>
         <p>Le média indépendant qui raconte la Martinique, au plus près des gens. <span lang="gcf">Sé ta nou.</span></p>
       </div>
       <div class="footer-col">
         <h2>Explorer</h2>
         <ul>
-          <li><a href="{{ root }}index.html">Accueil</a></li>
+          <li><a href="{{ home }}">Accueil</a></li>
           {% for item in nav %}<li><a href="{{ root }}{{ item.href }}">{{ item.label }}</a></li>{% endfor %}
         </ul>
       </div>
