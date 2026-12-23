@@ -1946,3 +1946,50 @@ a.card:hover .card__cta .icon { transform: translateX(4px); }
 @media (max-width: 600px) {
   .embed--video { border-radius: 16px; }
 }
+
+/* ---------- Page d'un Short (actu/….html) et liste des derniers Shorts ---------- */
+.short-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  grid-template-areas: "head player" "more player";
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.short-page__head { grid-area: head; }
+.short-page__player { grid-area: player; }
+.short-page__more { grid-area: more; }
+.page-actu .page-hero h1 {
+  max-width: 20ch;
+  font-size: clamp(1.8rem, 3.5vw, 3.1rem);
+  line-height: 1.07;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.embed--short { aspect-ratio: 9 / 16; border-radius: 22px; }
+.short-page__more .prose { margin-top: 28px; }
+.short-page__more .prose p { margin: 0 0 1.1em; overflow-wrap: anywhere; }
+.short-page__more .live-actions { margin-top: 30px; }
+.shorts-grid--list { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  .shorts-grid--list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shorts-grid--list > li:nth-child(n + 17) { display: list-item; }
+}
+@media (max-width: 860px) {
+  .short-page__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "player" "more"; grid-template-rows: none; row-gap: 26px; }
+  .short-page__player { max-width: 420px; }
+  .short-page__more .prose { margin-top: 0; }
+  .short-page__more .live-actions { margin-top: 4px; }
+}
+@media (max-width: 700px) {
+  .shorts-grid--list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    margin-inline: 0;
+    padding: 0;
+  }
+}

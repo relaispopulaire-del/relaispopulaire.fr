@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import icon, scard, cta_band %}
+{% block content %}
+{# Les derniers Shorts, chacun avec sa page #}
+
+<section class="page-hero">
+  <span class="sphere" aria-hidden="true"></span>
+  <div class="container">
+    <p class="kicker kicker--live">L’actu en Shorts</p>
+    <h1 class="display">Ce qui se passe, maintenant.</h1>
+    <p class="lead">Nos Shorts suivent l’actualité de la Martinique au jour le jour. Voici les {{ page.listing|length }} derniers&#8239;: chacun a sa page, à regarder et à partager.</p>
+  </div>
+</section>
+
+<section class="section section--tight" aria-label="Derniers Shorts">
+  <div class="container">
+    <ul class="shorts-grid shorts-grid--list" aria-label="Derniers Shorts publiés">
+      {% for s in page.listing %}
+      <li>{{ scard(s, dated=true, nav=true, sizes='(max-width: 700px) 46vw, (max-width: 1100px) 23vw, 170px') }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{{ cta_band('Ne rate aucune actu.', 'Abonne-toi à la chaîne : chaque nouveau Short et chaque enquête arrivent directement chez toi.', site.youtube_subscribe, 'S’abonner sur YouTube', site.youtube ~ '/shorts', 'Voir tous les Shorts', external=true) }}
+
+{% endblock %}

@@ -23,21 +23,26 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
   une fois l'association déclarée.
 - Le titre d'une vidéo sur le site : `src/data/videos.json`, rubrique `titles`.
 
-## Une page par vidéo longue
+## Une page par Short (l’actu)
 
-- Chaque vidéo longue de la chaîne a sa page : `relaispopulaire.fr/video/<adresse>.html`, et
-  `relaispopulaire.fr/video/` les liste toutes. Elles se créent toutes seules, dans l’heure qui
-  suit la publication sur YouTube.
-- Le texte de la page est la **description YouTube** de la vidéo : pour corriger ou compléter une
-  page, modifier la description sur YouTube. Les lignes du type `00:38 Titre` deviennent le
-  sommaire cliquable ; les lignes de hashtags ne sont pas reprises.
-- Une vidéo dont la description fait moins de 120 caractères n’a pas de page (elle garde son lien
-  vers YouTube) : il suffit d’étoffer la description pour qu’elle en ait une.
+- Chaque Short de la chaîne a sa page : `relaispopulaire.fr/actu/<adresse>.html`, et
+  `relaispopulaire.fr/actu/` présente les 14 derniers. Les pages se créent toutes seules, dans
+  l’heure qui suit la publication sur YouTube, et restent en ligne ensuite (un lien partagé ne
+  casse pas).
+- Une page contient le titre, la date, le lecteur et la **description YouTube** du Short. Un Short
+  sans description donne une page sans texte : pour qu’elle compte sur Google, écrire deux ou
+  trois phrases de description sur YouTube (qui, où, quand, quoi). La page se met à jour dans
+  l’heure, tant que le Short fait partie des 15 derniers.
+- Google se voit proposer les 14 derniers Shorts, plus tous ceux dont la description fait au
+  moins 120 caractères. Les autres pages restent accessibles mais ne lui sont pas proposées.
 - L’adresse d’une page ne change plus, même si le titre change sur YouTube (`slug` dans
-  `src/data/latest.json`). Le titre affiché, lui, suit YouTube, ou `src/data/videos.json`,
-  rubrique `titles`.
-- Une vidéo supprimée de YouTube parmi les 15 dernières perd sa page automatiquement. Pour une
-  vidéo plus ancienne, retirer son bloc de `src/data/latest.json`, rubrique `long`.
+  `src/data/latest.json`). Le titre affiché suit YouTube, ou `src/data/videos.json`, rubrique
+  `titles`, pour un titre retravaillé.
+- Un Short supprimé de YouTube parmi les 15 derniers perd sa page automatiquement. Pour un plus
+  ancien, retirer son bloc de `src/data/latest.json`, rubrique `shorts`.
+- Les vidéos longues peuvent avoir leur page de la même façon (`relaispopulaire.fr/video/…`,
+  avec sommaire cliquable) : c’est prêt mais désactivé. Pour l’activer, mettre `"long": true`
+  dans `src/data/site.json`, rubrique `video_pages`.
 
 ## Référencement (Google, Bing, assistants IA)
 

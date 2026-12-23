@@ -68,7 +68,7 @@
   <div class="container">
     <div class="section-head" data-reveal>
       <div>
-        <p class="kicker kicker--live">L’actu en Shorts</p>
+        <p class="kicker kicker--live">{% if has_actu %}<a href="actu/">L’actu en Shorts</a>{% else %}L’actu en Shorts{% endif %}</p>
         <h2 class="section-title" id="actu-title">Ce qui se passe, maintenant.</h2>
       </div>
       <a class="link-arrow" href="{{ site.youtube }}/shorts" target="_blank" rel="noopener">Tous les Shorts {{ icon('arrow-up') }}</a>

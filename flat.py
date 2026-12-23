@@ -2,7 +2,7 @@
 """Version « à plat » du site pour GitHub Pages (tous les fichiers à la racine).
 
 - déplace assets/*/* à la racine et réécrit les chemins
-- copie les pages des vidéos (video/…), dont les liens partent de la racine du site
+- copie les pages des vidéos (actu/… et video/…), dont les liens partent de la racine du site
 - ajoute CNAME (domaine), .nojekyll, et une politique CSP en <meta>
 - retire les fichiers propres à Apache/Netlify
 """
@@ -33,10 +33,11 @@ meta = (f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n'
         '<meta name="referrer" content="strict-origin-when-cross-origin">\n')
 
 # Pages des vidéos : même traitement que les pages de la racine
-if (DIST / "video").exists():
-    shutil.copytree(DIST / "video", OUT / "video")
+SUBDIRS = [d for d in ("actu", "video") if (DIST / d).exists()]
+for d in SUBDIRS:
+    shutil.copytree(DIST / d, OUT / d)
 
-for p in list(OUT.glob("*.html")) + list(OUT.glob("video/*.html")):
+for p in list(OUT.glob("*.html")) + [f for d in SUBDIRS for f in (OUT / d).glob("*.html")]:
     s = p.read_text(encoding="utf-8")
     s = re.sub(r'(/?)assets/(?:css|js|fonts|img)/', r'\1', s)
     s = s.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + meta, 1)

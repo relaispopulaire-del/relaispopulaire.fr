@@ -4,7 +4,7 @@
 Usage : python3 build.py
 - Lit les données dans src/data/*.json
 - Rend les gabarits Jinja2 de src/templates/
-- Crée une page par vidéo longue (dist/video/…), à partir de sa description YouTube
+- Crée une page par Short (dist/actu/…) et, si on l'active, par vidéo longue (dist/video/…)
 - Copie les fichiers statiques et produit sitemap, robots, manifest, .htaccess
 """
 import base64
@@ -57,10 +57,12 @@ EMOJI = re.compile(
 
 
 def clean_title(t):
+    t = re.sub(r"([.!?…])(?=[A-ZÀ-Ý])", r"\1 ", t)        # lignes d'une légende collées par YouTube :
+    t = re.sub(r"([A-ZÀ-Ý0-9]{2,})(?=[A-ZÀ-Ý][a-zà-ÿ])", r"\1 ", t)  # « A2PAEMSamedi » → « A2PAEM Samedi »
     t = re.sub(r"#[^\s#]+", " ", t)                       # hashtags
     t = re.sub(rf"(?<=\w)\s*{EMOJI.pattern}\s*(?=\w)", " — ", t)  # émoji entre deux mots
     t = EMOJI.sub(" ", t)
-    t = re.sub(r"\.{3,}", "…", t)
+    t = re.sub(r"\.{2,}", "…", t)
     t = re.sub(r"\s+", " ", t).strip(" -–—|")
     t = re.sub(r"\s+([,.…])", r"\1", t)
     t = re.sub(r"(?<![.…])\.$", "", t)                      # point final isolé
@@ -71,12 +73,16 @@ def clean_title(t):
     return t
 
 
-# ---------------------------------------------------------------- pages vidéo (une par vidéo longue)
-# La description YouTube devient le texte de la page. Les lignes « 00:38 Titre » forment le sommaire.
+# ---------------------------------------------------------------- pages vidéo
+# Une page par Short (/actu/…) ; une page par vidéo longue (/video/…) si on l'active dans
+# site.json, rubrique "video_pages". La description YouTube devient le texte de la page.
+# Les lignes « 00:38 Titre » forment le sommaire.
+PAGES_FOR = {"shorts": True, "long": False, **site.get("video_pages", {})}
+ACTU_SHOWN = 14  # Shorts listés sur la page /actu/ ; ceux-là sont toujours proposés à Google
 URL_RE = re.compile(r"https?://[^\s<>\"']+")
 CHAPTER_RE = re.compile(r"^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s*[-–—:]?\s*(\S.*)$")
 HASHTAGS_RE = re.compile(r"(?:#[^\s#]+\s*)+")
-MIN_TEXT = 120  # en dessous, pas de page : la vidéo garde son lien vers YouTube
+MIN_TEXT = 120  # texte minimal pour qu'une page soit proposée à Google au-delà des derniers Shorts
 
 
 def parse_description(text):
@@ -142,8 +148,12 @@ def has_page(v):
     return bool(v.get("slug")) and len(plain_text(parse_description(v.get("description"))[0])) >= MIN_TEXT
 
 
-# Adresse de la page de chaque vidéo longue qui en a une : {identifiant YouTube: "/video/….html"}
-PAGE_OF = {v["id"]: f"/video/{v['slug']}.html" for v in latest["long"] if has_page(v)}
+# Adresse de la page de chaque vidéo qui en a une : {identifiant YouTube: "/actu/….html"}
+PAGE_OF = {}
+if PAGES_FOR["long"]:
+    PAGE_OF.update({v["id"]: f"/video/{v['slug']}.html" for v in latest["long"] if has_page(v)})
+if PAGES_FOR["shorts"]:
+    PAGE_OF.update({v["id"]: f"/actu/{v['slug']}.html" for v in latest["shorts"] if v.get("slug")})
 
 CATS = {c["id"]: c["label"] for c in vdata["categories"]}
 VIDEOS = {v["id"]: v for v in vdata["videos"]}
@@ -187,6 +197,7 @@ def short_item(s):
         "srcset": f"{base}/hqdefault.jpg 202w, {base}/sddefault.jpg 270w, {base}/oar2.jpg 720w",
         "srcset_small": f"{base}/hqdefault.jpg 202w, {base}/sddefault.jpg 270w",
         "lang": LANGS.get(vid),
+        "page": PAGE_OF.get(vid),
         "published": s.get("published"),
         "date_label": date_label(s["published"]) if s.get("published") else None,
     }
@@ -235,6 +246,32 @@ def video_page_item(v):
 # Bibliothèque : toutes les vidéos longues qui ont leur page, de la plus récente à la plus ancienne
 LIBRARY = [video_page_item(v) for v in latest["long"] if v["id"] in PAGE_OF]
 
+
+def short_page_item(s, rank):
+    """Tout ce qu'il faut pour la page d'un Short. rank : 0 pour le plus récent."""
+    item = short_item(s)
+    paragraphs, chapters = parse_description(s.get("description"))
+    text = plain_text(paragraphs)
+    full = date_full(s["published"])
+    base = f"https://i.ytimg.com/vi/{s['id']}"
+    big = s.get("maxres", True)
+    fallback = f"{item['title']} — une vidéo de Relais Populaire, média indépendant martiniquais, publiée le {full}."
+    item.update(
+        date_full=full,
+        paragraphs=[Markup("<br>").join(linkify(l) for l in par) for par in paragraphs],
+        chapters=chapters,
+        summary=shorten(text if len(text) >= 60 else fallback),
+        # Sans vraie description, la page reste en ligne mais n'est proposée à Google
+        # que tant que le Short fait partie des derniers.
+        indexable=rank < ACTU_SHOWN or len(text) >= MIN_TEXT,
+        image=f"{base}/maxresdefault.jpg" if big else f"{base}/hqdefault.jpg",
+        image_size=(1280, 720) if big else (480, 360),
+    )
+    return item
+
+
+# Tous les Shorts qui ont leur page, du plus récent au plus ancien
+ACTU = [short_page_item(s, n) for n, s in enumerate(s for s in latest["shorts"] if s["id"] in PAGE_OF)]
 
 SHORTS = [short_item(s) for s in latest["shorts"]]
 LONG = [long_item(v) for v in latest["long"][:3]]
@@ -403,7 +440,38 @@ def related(i, n=3):
     return [LIBRARY[j] for j in order if 0 <= j < len(LIBRARY)][:n]
 
 
+def other_shorts(i, n=6):
+    """Shorts proposés sous une page : les suivants parmi les derniers, en boucle."""
+    pool = ACTU[:ACTU_SHOWN]
+    return (pool[i + 1:] + pool[:i])[:n] if i < len(pool) else pool[:n]
+
+
+def page_title(title):
+    return title + (" — Relais Populaire" if len(title) <= 48 else "")
+
+
 VIDEO_PAGES = []
+if ACTU:
+    VIDEO_PAGES.append({
+        "tpl": "actu-index.html", "out": "actu/index.html", "slug": "actu-index", "nav": "videos",
+        "path": "/actu/", "root": "/", "type": "CollectionPage",
+        "title": "L’actu de la Martinique en vidéo — Relais Populaire",
+        "description": "Les dernières vidéos courtes de Relais Populaire : l’actualité de la Martinique filmée sur le terrain, jour après jour.",
+        "crumbs": [("L’actu en vidéo", "/actu/")],
+        "priority": "0.8", "listing": ACTU[:ACTU_SHOWN],
+    })
+for _i, _v in enumerate(ACTU):
+    VIDEO_PAGES.append({
+        "tpl": "actu.html", "out": _v["page"].lstrip("/"), "slug": "actu", "nav": "videos",
+        "path": _v["page"], "root": "/",
+        "title": page_title(_v["title"]), "description": _v["summary"],
+        "crumbs": [("L’actu en vidéo", "/actu/"), (_v["title"], _v["page"])],
+        "priority": "0.6", "lastmod": _v["published"][:10],
+        "robots": None if _v["indexable"] else "noindex, follow", "sitemap": _v["indexable"],
+        "og_type": "video.other", "og_image": _v["image"], "og_image_w": _v["image_size"][0],
+        "og_image_h": _v["image_size"][1], "og_image_alt": _v["title"],
+        "video": _v, "related": other_shorts(_i),
+    })
 if LIBRARY:
     VIDEO_PAGES.append({
         "tpl": "video-index.html", "out": "video/index.html", "slug": "video-index", "nav": "videos",
@@ -411,13 +479,13 @@ if LIBRARY:
         "title": "Toutes nos enquêtes et reportages vidéo — Relais Populaire",
         "description": "Enquêtes, reportages et entretiens de Relais Populaire en Martinique : toutes nos vidéos longues, de la plus récente à la plus ancienne.",
         "crumbs": [("Vidéos", "/videos.html"), ("Enquêtes et reportages", "/video/")],
-        "priority": "0.7",
+        "priority": "0.7", "listing": LIBRARY,
     })
 for _i, _v in enumerate(LIBRARY):
     VIDEO_PAGES.append({
         "tpl": "video.html", "out": _v["page"].lstrip("/"), "slug": "video", "nav": "videos",
         "path": _v["page"], "root": "/",
-        "title": _v["title"] + (" — Relais Populaire" if len(_v["title"]) <= 48 else ""),
+        "title": page_title(_v["title"]),
         "description": _v["summary"],
         "crumbs": [("Enquêtes et reportages", "/video/"), (_v["title"], _v["page"])],
         "priority": "0.6", "lastmod": _v["published"][:10],
@@ -455,7 +523,7 @@ def page_lastmod(page):
     if page.get("lastmod"):
         return max(page["lastmod"], site["updated"])
     fresh = max(site["updated"], latest.get("updated", "")[:10])
-    return fresh if page["slug"] in ("accueil", "videos", "live", "video-index") else site["updated"]
+    return fresh if page["slug"] in ("accueil", "videos", "live", "video-index", "actu-index") else site["updated"]
 
 
 def jsonld(page):
@@ -546,15 +614,15 @@ def jsonld(page):
             "inLanguage": "fr",
             "publisher": {"@id": org_id},
         })
-    if page["slug"] == "video-index":
+    if page.get("listing"):
         webpage["mainEntity"] = {"@id": f"{page_url}#liste"}
         graph.append({
             "@type": "ItemList",
             "@id": f"{page_url}#liste",
-            "numberOfItems": len(LIBRARY),
+            "numberOfItems": len(page["listing"]),
             "itemListElement": [
                 {"@type": "ListItem", "position": n, "name": v["title"], "url": f"{url}{v['page']}"}
-                for n, v in enumerate(LIBRARY, start=1)
+                for n, v in enumerate(page["listing"], start=1)
             ],
         })
     if page["slug"] == "collaborer":
@@ -603,6 +671,10 @@ def llms_txt():
     for pg in PAGES:
         if pg.get("sitemap", True):
             out.append(f"- [{pg['title']}]({url}{pg['path']}) : {pg['description']}")
+    if ACTU:
+        out += ["", "## L’actu en vidéo (derniers Shorts)", ""]
+        for it in ACTU[:ACTU_SHOWN]:
+            out.append(f"- [{it['title']}]({url}{it['page']}) — publié le {it['published'][:10]}")
     out += ["", "## Dernières enquêtes et reportages", ""]
     for v in latest["long"][:20]:
         it = long_item(v)
@@ -682,6 +754,7 @@ def build():
         collab_refs=pick(vdata["collab_refs"]),
         services=SERVICES,
         library=LIBRARY,
+        has_actu=bool(ACTU),
         verification=site.get("verification", {}),
         V=VIDEOS,
         v_css=v_css,
@@ -774,7 +847,7 @@ def build():
         "http://www.relaispopulaire.fr/* https://relaispopulaire.fr/:splat 301!\n",
         encoding="utf-8",
     )
-    print("OK — pages:", ", ".join(p["out"] for p in PAGES), f"+ {len(LIBRARY)} pages vidéo")
+    print("OK — pages:", ", ".join(p["out"] for p in PAGES), f"+ {len(ACTU)} pages de Shorts, {len(LIBRARY)} de vidéos longues")
     print("CSP hash:", HEAD_SCRIPT_HASH)
 
 

@@ -9,11 +9,12 @@ Met à jour src/data/latest.json seulement si quelque chose a changé.
 En cas de souci réseau, les données précédentes sont conservées : le site
 se construit toujours.
 
-Pour les vidéos longues, le flux donne aussi la description : elle sert à
-créer la page de chaque vidéo sur le site (relaispopulaire.fr/video/…).
-Toutes les vidéos longues déjà vues sont conservées, pour que leurs pages
-restent en ligne ; chacune garde la même adresse (« slug ») même si son
-titre change ensuite sur YouTube.
+Le flux donne aussi la description de chaque vidéo : elle sert de texte à la
+page de la vidéo sur le site (relaispopulaire.fr/actu/… pour les Shorts,
+relaispopulaire.fr/video/… pour les vidéos longues).
+Les vidéos déjà vues sont conservées, pour que leurs pages restent en ligne ;
+chacune garde la même adresse (« slug ») même si son titre change ensuite
+sur YouTube.
 """
 import json
 import os
@@ -37,8 +38,8 @@ NS = {
     "yt": "http://www.youtube.com/xml/schemas/2015",
     "media": "http://search.yahoo.com/mrss/",
 }
-# Shorts : les 30 derniers suffisent. Vidéos longues : on garde tout (une page par vidéo).
-KEEP = {"shorts": 30, "long": 500}
+# On garde les vidéos déjà vues : chacune a sa page sur le site, et un lien partagé ne doit pas casser.
+KEEP = {"shorts": 1000, "long": 500}
 UA = {"User-Agent": "Mozilla/5.0 (relaispopulaire.fr)"}
 
 
@@ -80,9 +81,15 @@ def merge(fresh, previous, keep):
     return items[:keep]
 
 
+def unglue(text: str) -> str:
+    """YouTube colle les lignes d'une légende : « l'A2PAEMSamedi » → « l'A2PAEM Samedi »."""
+    t = re.sub(r"([.!?…])(?=[A-ZÀ-Ý])", r"\1 ", text)
+    return re.sub(r"([A-ZÀ-Ý0-9]{2,})(?=[A-ZÀ-Ý][a-zà-ÿ])", r"\1 ", t)
+
+
 def slugify(text: str) -> str:
     """« VIOLENCE en Martinique : POURQUOI ? » → « violence-en-martinique-pourquoi »."""
-    t = text.lower()
+    t = unglue(text).lower()
     for a, b in (("œ", "oe"), ("æ", "ae"), ("ß", "ss"), ("’", "'"), ("&", " et ")):
         t = t.replace(a, b)
     t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode("ascii")
@@ -106,15 +113,19 @@ def has_maxres(video_id: str):
         return None
 
 
-def complete_long(items, previous):
-    """Adresse stable (slug) et taille de miniature pour chaque vidéo longue."""
+def complete(items, previous, fresh):
+    """Adresse stable (slug) et taille de miniature pour chaque vidéo présente dans le flux.
+    Les vidéos plus anciennes, connues avant la création des pages, restent sans page."""
     known = {v["id"]: v for v in previous}
+    in_feed = {v["id"] for v in fresh or []}
     for v in items:
         for key in ("slug", "maxres"):
             if key not in v and key in known.get(v["id"], {}):
                 v[key] = known[v["id"]][key]
     used = {v["slug"] for v in items if v.get("slug")}
     for v in sorted(items, key=lambda v: v["published"]):  # les plus anciennes d'abord
+        if v["id"] not in in_feed and not v.get("slug"):
+            continue
         if not v.get("slug"):
             base = slug = slugify(v["title"])
             n = 2
@@ -133,11 +144,14 @@ def complete_long(items, previous):
 def main():
     previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     suffix = SITE["youtube_channel_id"][2:]
-    data = {
-        "shorts": merge(fetch("UUSH" + suffix), previous.get("shorts", []), KEEP["shorts"]),
-        "long": merge(fetch("UULF" + suffix, with_description=True), previous.get("long", []), KEEP["long"]),
+    fresh = {
+        "shorts": fetch("UUSH" + suffix, with_description=True),
+        "long": fetch("UULF" + suffix, with_description=True),
     }
-    data["long"] = complete_long(data["long"], previous.get("long", []))
+    data = {}
+    for kind in ("shorts", "long"):
+        before = previous.get(kind, [])
+        data[kind] = complete(merge(fresh[kind], before, KEEP[kind]), before, fresh[kind])
     changed = any(data[k] != previous.get(k) for k in data)
     if changed:
         data = {"updated": datetime.now(timezone.utc).replace(microsecond=0).isoformat(), **data}

@@ -12,9 +12,10 @@
 </a>
 {%- endmacro %}
 
-{# ---------- Carte Short (vertical, miniature recadrée en 9:16) ---------- #}
-{% macro scard(s, hidden=false, dated=false, sizes='(max-width: 700px) 44vw, 210px') -%}
-<a class="vcard vcard--short" href="{{ s.url }}" data-yt="{{ s.id }}" data-short="1" data-title="{{ s.title }}" data-thumb{% if hidden %} tabindex="-1"{% endif %}>
+{# ---------- Carte Short (vertical, miniature recadrée en 9:16) ----------
+   nav=true : le clic ouvre la page du Short au lieu du lecteur en surimpression #}
+{% macro scard(s, hidden=false, dated=false, sizes='(max-width: 700px) 44vw, 210px', nav=false) -%}
+<a class="vcard vcard--short" href="{{ s.page or s.url }}"{% if not (nav and s.page) %} data-yt="{{ s.id }}" data-short="1" data-title="{{ s.title }}"{% endif %} data-thumb{% if hidden %} tabindex="-1"{% endif %}>
   <img src="{{ s.thumb_sd }}" srcset="{{ s.srcset }}" sizes="{{ sizes }}" alt="" width="270" height="480" loading="lazy" decoding="async" data-yt-thumb data-fallback="{{ s.thumb_hq }}">
   <span class="vcard__play">{{ icon('play') }}</span>
   {% if dated and s.published %}<time class="vcard__date" datetime="{{ s.published }}" data-rel>{{ s.date_label }}</time>{% endif %}

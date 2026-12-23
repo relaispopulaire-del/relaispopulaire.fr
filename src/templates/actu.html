@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import icon, scard, cta_band %}
+{% block content %}
+{# Page d'un Short : le titre, le lecteur vertical (chargé au clic), la description YouTube s'il y en a une #}
+{% set v = page.video %}
+{% set here = site.url ~ page.path %}
+
+<article class="page-hero short-page">
+  <div class="container short-page__grid">
+    <div class="short-page__head">
+      <p class="kicker kicker--live"><a href="/actu/">L’actu en vidéo</a></p>
+      <h1 class="display"{% if v.lang %} lang="{{ v.lang }}"{% endif %}>{{ v.title }}</h1>
+      <p class="watch__date">Publié le <time datetime="{{ v.published }}">{{ v.date_full }}</time> par Relais Populaire</p>
+    </div>
+
+    <div class="short-page__player">
+      <div class="embed embed--video embed--short" data-watch-player>
+        <a class="vcard" href="{{ v.url }}" data-embed-video="{{ v.id }}" data-title="{{ v.title }}" data-thumb target="_blank" rel="noopener">
+          <img src="{{ v.thumb_sd }}" srcset="{{ v.srcset }}" sizes="(max-width: 860px) 92vw, 360px" alt="" width="270" height="480" decoding="async" fetchpriority="high" data-yt-thumb data-fallback="{{ v.thumb_hq }}">
+          <span class="vcard__play">{{ icon('play') }}</span>
+          <span class="visually-hidden">Lancer la vidéo</span>
+        </a>
+      </div>
+      <p class="watch__note">Le lecteur YouTube se charge uniquement quand tu cliques.</p>
+    </div>
+
+    <div class="short-page__more">
+      {% if v.paragraphs %}
+      <div class="prose">
+        {% for par in v.paragraphs %}
+        <p>{{ par }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="live-actions">
+        <a class="btn btn--ghost" href="{{ wa_link(v.title ~ ' — Relais Populaire', here) }}" data-share="whatsapp" data-share-url="{{ here }}" data-share-title="{{ v.title }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}Partager sur WhatsApp</a>
+        <a class="btn btn--ghost" href="{{ fb_share(here) }}" data-share="facebook" data-share-url="{{ here }}" data-share-title="{{ v.title }}" target="_blank" rel="noopener">{{ icon('share') }}Facebook</a>
+        <a class="btn btn--ghost" href="{{ here }}" data-share="native" data-share-url="{{ here }}" data-share-title="{{ v.title }}">{{ icon('share') }}Autres</a>
+        <a class="btn btn--ghost" href="{{ v.url }}" target="_blank" rel="noopener">{{ icon('youtube') }}Voir sur YouTube</a>
+      </div>
+    </div>
+  </div>
+</article>
+
+{% if page.related %}
+<section class="section section--tight" aria-labelledby="suite-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker kicker--live">L’actu en Shorts</p>
+        <h2 class="section-title" id="suite-title">Ce qui se passe, maintenant.</h2>
+      </div>
+      <a class="link-arrow" href="/actu/">Toute l’actu {{ icon('arrow') }}</a>
+    </div>
+    <ul class="shorts-grid" aria-label="Autres Shorts récents">
+      {% for o in page.related %}
+      <li>{{ scard(o, dated=true, nav=true) }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{{ cta_band('Ne rate aucune actu.', 'Abonne-toi à la chaîne : chaque nouveau Short et chaque enquête arrivent directement chez toi.', site.youtube_subscribe, 'S’abonner sur YouTube', site.youtube ~ '/shorts', 'Voir tous les Shorts', external=true) }}
+
+{% endblock %}
