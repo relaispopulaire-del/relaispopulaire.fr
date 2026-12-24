@@ -41,7 +41,12 @@
       {% endif %}
 
       <h2 id="contact">Messages que vous nous envoyez</h2>
+      {% if whatsapp %}
+      <p>Le formulaire de contact ne transmet rien à ce site&#8239;: il ouvre simplement WhatsApp ou votre messagerie, au choix, avec votre message prêt à partir. Les messages que nous recevons, par e-mail ou par WhatsApp, servent uniquement à vous répondre. Ils ne sont ni vendus, ni cédés, et sont supprimés lorsqu’ils ne sont plus utiles à l’échange, au plus tard trois ans après le dernier contact.</p>
+      <p>Si vous nous écrivez par WhatsApp, votre message passe par ce service du groupe Meta, qui applique sa propre <a href="https://www.whatsapp.com/legal/privacy-policy-eea?lang=fr" target="_blank" rel="noopener">politique de confidentialité</a>, et nous voyons votre numéro de téléphone.</p>
+      {% else %}
       <p>Le formulaire de contact ne transmet rien à ce site&#8239;: il ouvre simplement votre messagerie avec votre message prêt à partir. Les e-mails que nous recevons servent uniquement à vous répondre. Ils ne sont ni vendus, ni cédés, et sont supprimés lorsqu’ils ne sont plus utiles à l’échange, au plus tard trois ans après le dernier contact.</p>
+      {% endif %}
       <p>Si vous nous confiez une information en demandant l’anonymat, votre identité n’est jamais divulguée.</p>
 
       <h2 id="journaux">Hébergement et journaux techniques</h2>
@@ -51,7 +56,7 @@
       <h2 id="droits">Vos droits</h2>
       <p>Conformément au Règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés, vous disposez d’un droit d’accès, de rectification, d’effacement, d’opposition et de limitation du traitement de vos données. Pour les exercer, écrivez-nous à <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
       <p>Vous pouvez également adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.</p>
-      <p class="muted">Dernière mise à jour&#8239;: 4 octobre 2026.</p>
+      <p class="muted">Dernière mise à jour&#8239;: 24 décembre 2026.</p>
     </div>
   </div>
 </section>

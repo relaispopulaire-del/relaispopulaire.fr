@@ -78,10 +78,13 @@ def clean_title(t):
 # site.json, rubrique "video_pages". La description YouTube devient le texte de la page.
 # Les lignes « 00:38 Titre » forment le sommaire.
 PAGES_FOR = {"shorts": True, "long": False, **site.get("video_pages", {})}
+# Vidéos longues gardées sans page tant que leur texte n'est pas au point (site.json → "long_skip")
+LONG_SKIP = set(PAGES_FOR.get("long_skip", []))
 ACTU_SHOWN = 14  # Shorts listés sur la page /actu/ ; ceux-là sont toujours proposés à Google
 URL_RE = re.compile(r"https?://[^\s<>\"']+")
 CHAPTER_RE = re.compile(r"^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s*[-–—:]?\s*(\S.*)$")
 HASHTAGS_RE = re.compile(r"(?:#[^\s#]+\s*)+")
+HASHTAGS_END_RE = re.compile(r"(?:\s+#(?=[^\W\d_])[^\s#]+)+\s*$")  # « … à voir. #interview #martinique »
 MIN_TEXT = 120  # texte minimal pour qu'une page soit proposée à Google au-delà des derniers Shorts
 
 
@@ -102,7 +105,7 @@ def parse_description(text):
                 paragraphs.append(block)
             block = []
         elif not HASHTAGS_RE.fullmatch(line):  # les lignes de hashtags restent sur YouTube
-            block.append(line)
+            block.append(HASHTAGS_END_RE.sub("", line))  # … les hashtags en fin de ligne aussi
     return paragraphs, chapters
 
 
@@ -151,7 +154,8 @@ def has_page(v):
 # Adresse de la page de chaque vidéo qui en a une : {identifiant YouTube: "/actu/….html"}
 PAGE_OF = {}
 if PAGES_FOR["long"]:
-    PAGE_OF.update({v["id"]: f"/video/{v['slug']}.html" for v in latest["long"] if has_page(v)})
+    PAGE_OF.update({v["id"]: f"/video/{v['slug']}.html" for v in latest["long"]
+                    if has_page(v) and v["id"] not in LONG_SKIP})
 if PAGES_FOR["shorts"]:
     PAGE_OF.update({v["id"]: f"/actu/{v['slug']}.html" for v in latest["shorts"] if v.get("slug")})
 
@@ -505,8 +509,8 @@ PAGES = [
     },
     {
         "tpl": "collaborer.html", "out": "collaborer.html", "slug": "collaborer", "path": "/collaborer.html",
-        "title": "Production vidéo et captation en Martinique — Relais Populaire",
-        "description": "Production audiovisuelle en Martinique : reportages, films de présentation, captation d’événements, formats courts pour les réseaux et images par drone.",
+        "title": "Vidéaste et production vidéo en Martinique — Relais Populaire",
+        "description": "Vidéastes professionnels en Martinique : reportages, films de présentation, captation d’événements, formats courts pour les réseaux et images par drone.",
         "crumb": "Collaborer",
         "priority": "0.8",
     },
@@ -764,7 +768,7 @@ def jsonld(page):
         graph.append({
             "@type": "Service",
             "@id": f"{page_url}#services",
-            "name": "Production vidéo en Martinique",
+            "name": "Vidéaste et production vidéo en Martinique",
             "serviceType": "Production audiovisuelle",
             "description": page["description"],
             "url": page_url,
@@ -798,7 +802,7 @@ def llms_txt():
         "- Territoire : Martinique, Caraïbe, Hexagone, diaspora",
         "- Langues : français et créole martiniquais",
         f"- Audience : plus de {STATS['followers_label']} abonnés cumulés sur {STATS['networks_label']}",
-        f"- Contact : {site['email']}",
+        f"- Contact : {site['email']}" + (f" · WhatsApp : {site['whatsapp_label']}" if WHATSAPP else ""),
         "",
         "## Pages du site",
         "",
@@ -829,6 +833,18 @@ def llms_txt():
 def wa_link(text, url):
     from urllib.parse import quote
     return "https://wa.me/?text=" + quote(f"{text}\n{url}")
+
+
+# Numéro WhatsApp du média (site.json → "whatsapp", au format international sans « + »)
+WHATSAPP = re.sub(r"\D", "", site.get("whatsapp", ""))
+
+
+def wa_contact(text=""):
+    """Lien qui ouvre une conversation WhatsApp avec le média, message prêt à partir."""
+    from urllib.parse import quote
+    if not WHATSAPP:
+        return ""
+    return f"https://wa.me/{WHATSAPP}" + (f"?text={quote(text)}" if text else "")
 
 
 def french_spacing(html: str) -> str:
@@ -897,6 +913,9 @@ def build():
         v_js=v_js,
         head_script=Markup(HEAD_SCRIPT),
         wa_link=wa_link,
+        wa_contact=wa_contact,
+        whatsapp=WHATSAPP,
+        whatsapp_label=site.get("whatsapp_label", "").replace(" ", "\u00a0"),  # numéro affiché, insécable
         logo_horiz_markup=svg_inline("horiz_current.svg", "lh"),
         logo_stacked_markup=svg_inline("stacked_current.svg", "ls"),
     )

@@ -19,6 +19,9 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
 ## Modifier quelque chose
 
 - Les chiffres (abonnés, vues) : `src/data/site.json`, rubrique `audience`.
+- Le numéro WhatsApp (boutons des pages Contact et Collaborer, pied de page, envoi du formulaire) :
+  `src/data/site.json`, `whatsapp` (format international sans « + » : `596696…`) et
+  `whatsapp_label` (le numéro tel qu’il s’affiche). Sans `whatsapp`, les boutons disparaissent.
 - Les mentions légales : `src/data/site.json`, rubrique `legal`, puis `"declared": true`
   une fois l'association déclarée.
 - Le titre d'une vidéo sur le site : `src/data/videos.json`, rubrique `titles`.
@@ -40,9 +43,14 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
   `titles`, pour un titre retravaillé.
 - Un Short supprimé de YouTube parmi les 15 derniers perd sa page automatiquement. Pour un plus
   ancien, retirer son bloc de `src/data/latest.json`, rubrique `shorts`.
-- Les vidéos longues peuvent avoir leur page de la même façon (`relaispopulaire.fr/video/…`,
-  avec sommaire cliquable) : c’est prêt mais désactivé. Pour l’activer, mettre `"long": true`
-  dans `src/data/site.json`, rubrique `video_pages`.
+- Les vidéos longues ont leur page de la même façon (`relaispopulaire.fr/video/…`, avec sommaire
+  cliquable quand la description YouTube contient des repères « 00:38 Titre ») : le texte de la
+  page est la description YouTube, sans les hashtags. Une vidéo sans description (moins de
+  120 caractères) n’a pas de page. Pour tout désactiver : `"long": false` dans
+  `src/data/site.json`, rubrique `video_pages`.
+- Pour garder une vidéo longue sans page tant que son texte n’est pas au point (vidéo réalisée
+  pour un client à signaler comme partenariat, description à corriger sur YouTube) : ajouter son
+  identifiant YouTube à `long_skip`, même rubrique. L’en retirer quand c’est réglé.
 
 ## Un article par Short
 

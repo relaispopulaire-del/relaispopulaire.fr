@@ -530,7 +530,7 @@
   }
 
   /* ------------------------------------------------------------------
-     11. Formulaire de contact → ouvre la messagerie, rien n'est stocké
+     11. Formulaire de contact → ouvre WhatsApp ou la messagerie, rien n'est stocké
      ------------------------------------------------------------------ */
   var form = $('[data-mailto-form]');
   if (form) {
@@ -539,6 +539,11 @@
     if (q && subjectSelect) {
       Array.prototype.forEach.call(subjectSelect.options, function (o) { if (o.value === q) subjectSelect.value = q; });
     }
+    // Deux boutons d'envoi : on retient celui qui a été choisi (WhatsApp ou e-mail)
+    var sendVia = 'mail';
+    Array.prototype.forEach.call(form.querySelectorAll('[data-send]'), function (b) {
+      b.addEventListener('click', function () { sendVia = b.getAttribute('data-send'); });
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
@@ -550,6 +555,12 @@
       var message = (d.get('message') || '').toString().trim();
       var subject = objetLabel + (nom ? ' — ' + nom : '');
       var body = message + '\n\n— ' + nom + (email ? '\n' + email : '') + (tel ? '\n' + tel : '');
+      var via = (e.submitter && e.submitter.getAttribute('data-send')) || sendVia;
+      var wa = form.getAttribute('data-wa-form');
+      if (via === 'whatsapp' && wa) {
+        window.location.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(objetLabel + '\n\n' + body);
+        return;
+      }
       var to = form.getAttribute('data-mailto-form');
       window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
       var note = form.querySelector('[data-form-note]');

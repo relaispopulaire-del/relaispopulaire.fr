@@ -119,6 +119,7 @@
           {% for s in follow %}<li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.name }} {{ s.handle }}</a></li>{% endfor %}
           <li><a href="{{ site.youtube }}/shorts" target="_blank" rel="noopener">Nos Shorts</a></li>
           <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+          {% if whatsapp %}<li><a href="{{ wa_contact('Bonjour Relais Populaire, ') }}" target="_blank" rel="noopener">WhatsApp {{ whatsapp_label }}</a></li>{% endif %}
         </ul>
       </div>
     </div>

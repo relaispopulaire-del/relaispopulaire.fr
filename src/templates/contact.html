@@ -8,6 +8,11 @@
     <p class="kicker">Contact</p>
     <h1 class="display">Écris-nous.</h1>
     <p class="lead">Un sujet à signaler, un témoignage, un projet à filmer&#8239;? On lit tous les messages.</p>
+    {% if whatsapp %}
+    <div class="actions page-hero__actions">
+      <a class="btn btn--green" href="{{ wa_contact('Bonjour Relais Populaire, ') }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}Écris-nous sur WhatsApp</a>
+    </div>
+    {% endif %}
   </div>
 </section>
 
@@ -37,11 +42,15 @@
           </div>
         </li>
       </ul>
+      {% if whatsapp %}
+      <p class="contact-direct">WhatsApp&#8239;: <a href="{{ wa_contact('Bonjour Relais Populaire, ') }}" target="_blank" rel="noopener">{{ whatsapp_label }}</a><br>E-mail&#8239;: <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+      {% else %}
       <p class="contact-direct">Ou directement&#8239;: <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+      {% endif %}
       <p class="muted">Sur YouTube&#8239;: <a class="link-arrow" href="{{ site.youtube }}" target="_blank" rel="noopener">@Relaispopulaire {{ icon('arrow-up') }}</a></p>
     </div>
 
-    <form class="form" action="mailto:{{ site.email }}" method="post" enctype="text/plain" data-mailto-form="{{ site.email }}" data-reveal>
+    <form class="form" action="mailto:{{ site.email }}" method="post" enctype="text/plain" data-mailto-form="{{ site.email }}"{% if whatsapp %} data-wa-form="{{ whatsapp }}"{% endif %} data-reveal>
       <div class="field">
         <label for="f-objet">Objet</label>
         <select id="f-objet" name="objet">
@@ -71,10 +80,13 @@
         <textarea id="f-message" name="message" required></textarea>
       </div>
       <div class="form__foot">
-        <p class="form__legal">En cliquant, ta messagerie s’ouvre avec le message prêt à partir. Rien n’est enregistré sur ce site. <a href="confidentialite.html">En savoir plus</a></p>
-        <button class="btn btn--primary" type="submit">{{ icon('mail') }}Envoyer le message</button>
+        <p class="form__legal">En cliquant, {% if whatsapp %}WhatsApp ou ta messagerie{% else %}ta messagerie{% endif %} s’ouvre avec le message prêt à partir. Rien n’est enregistré sur ce site. <a href="confidentialite.html">En savoir plus</a></p>
+        <div class="actions form__send">
+          {% if whatsapp %}<button class="btn btn--green" type="submit" data-send="whatsapp">{{ icon('whatsapp') }}Envoyer par WhatsApp</button>{% endif %}
+          <button class="btn btn--primary" type="submit" data-send="mail">{{ icon('mail') }}{% if whatsapp %}Envoyer par e-mail{% else %}Envoyer le message{% endif %}</button>
+        </div>
       </div>
-      <p class="form__note" data-form-note hidden>Ta messagerie ne s’est pas ouverte&#8239;? Écris-nous directement à <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+      <p class="form__note" data-form-note hidden>Ta messagerie ne s’est pas ouverte&#8239;? Écris-nous directement à <a href="mailto:{{ site.email }}">{{ site.email }}</a>{% if whatsapp %}, ou passe par <a href="{{ wa_contact('Bonjour Relais Populaire, ') }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}.</p>
     </form>
   </div>
 </section>

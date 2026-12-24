@@ -6,6 +6,8 @@
   "slogan": "Sé ta nou",
   "description": "Relais Populaire Média (RPM) est un média indépendant martiniquais : enquêtes de terrain, documentaires et portraits qui donnent la parole aux habitants, en Martinique, dans la Caraïbe et la diaspora.",
   "email": "relaispopulaire@gmail.com",
+  "whatsapp": "596696601929",
+  "whatsapp_label": "0696 60 19 29",
   "youtube": "https://www.youtube.com/@Relaispopulaire",
   "youtube_subscribe": "https://www.youtube.com/@Relaispopulaire?sub_confirmation=1",
   "youtube_channel_id": "UCMcIAi8NNDUErAK-3-4K8kA",
@@ -40,12 +42,13 @@
   },
   "video_pages": {
     "shorts": true,
-    "long": false
+    "long": true,
+    "long_skip": ["2fT9Y9GKaNM", "BZqTsPpRCow", "dBj9_5kgpX8"]
   },
   "verification": {
     "google": "",
     "bing": ""
   },
   "indexnow_key": "b2410e3a0b36cdc970608c28356eb414",
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
 }

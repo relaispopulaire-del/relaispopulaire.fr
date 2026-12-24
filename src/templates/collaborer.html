@@ -5,11 +5,12 @@
 <section class="page-hero">
   <span class="sphere" aria-hidden="true"></span>
   <div class="container">
-    <p class="kicker">Production vidéo · Martinique</p>
+    <p class="kicker">Vidéastes en Martinique</p>
     <h1 class="display">Pourquoi pas nous&#8239;?</h1>
     <p class="lead">Associations, entreprises, artistes, institutions&#8239;: confiez-nous vos images. Relais Populaire, c’est aussi une équipe de production audiovisuelle en Martinique&#8239;: notre regard documentaire, notre audience et nos moyens au service de vos projets.</p>
     <div class="actions page-hero__actions">
       <a class="btn btn--primary" href="contact.html?objet=partenariat">Parlons de votre projet</a>
+      {% if whatsapp %}<a class="btn btn--green" href="{{ wa_contact('Bonjour Relais Populaire, je voudrais parler d’un projet vidéo.') }}" target="_blank" rel="noopener">{{ icon('whatsapp') }}WhatsApp</a>{% endif %}
       <a class="btn btn--ghost" href="#realisations">Voir des réalisations</a>
     </div>
   </div>
@@ -20,7 +21,7 @@
     <div class="split__sticky" data-reveal>
       <p class="kicker">Services</p>
       <h2 class="section-title" id="services-title">Ce qu’on peut faire ensemble.</h2>
-      <p class="lead">Du court format pour les réseaux au documentaire de 20 minutes, on adapte l’écriture et le dispositif à votre objectif.</p>
+      <p class="lead">Du court format pour les réseaux au documentaire de 20 minutes, nos vidéastes adaptent l’écriture et le dispositif à votre objectif.</p>
     </div>
     <ul class="rows" data-reveal>
       {% for t, _short, d in services %}
@@ -60,7 +61,7 @@
     <ol class="steps" data-reveal>
       <li class="step"><span class="step__num">01</span><h3>On s’écoute</h3><p>Vos objectifs, votre public, votre message&#8239;: on commence par comprendre ce que vous voulez dire.</p></li>
       <li class="step"><span class="step__num">02</span><h3>On écrit</h3><p>Angle, repérages, planning&#8239;: on construit le film avant de tourner.</p></li>
-      <li class="step"><span class="step__num">03</span><h3>On tourne</h3><p>Une équipe légère, du matériel professionnel et le sens du terrain.</p></li>
+      <li class="step"><span class="step__num">03</span><h3>On tourne</h3><p>Une équipe légère de vidéastes, du matériel professionnel et le sens du terrain.</p></li>
       <li class="step"><span class="step__num">04</span><h3>On monte</h3><p>Montage, étalonnage, son, sous-titres&#8239;: un rendu soigné, prêt à diffuser.</p></li>
       <li class="step"><span class="step__num">05</span><h3>On diffuse</h3><p>YouTube, réseaux sociaux, votre site&#8239;: des formats adaptés à chaque écran.</p></li>
     </ol>
@@ -103,6 +104,10 @@
   </div>
 </section>
 
+{% if whatsapp %}
+{{ cta_band('Un projet en tête ?', 'Décrivez-le-nous en quelques lignes : on vous répond rapidement pour en parler.', 'contact.html?objet=partenariat', 'Écrire à l’équipe', wa_contact('Bonjour Relais Populaire, je voudrais parler d’un projet vidéo.'), 'WhatsApp · ' ~ whatsapp_label) }}
+{% else %}
 {{ cta_band('Un projet en tête ?', 'Décrivez-le-nous en quelques lignes : on vous répond rapidement pour en parler.', 'contact.html?objet=partenariat', 'Écrire à l’équipe', 'mailto:' ~ site.email, site.email) }}
+{% endif %}
 
 {% endblock %}

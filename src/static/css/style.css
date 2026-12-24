@@ -1575,7 +1575,7 @@ a.card:hover .card__cta .icon { transform: translateX(4px); }
 .contact-item h2,
 .contact-item h3 { font-size: 1.1rem; letter-spacing: -0.02em; margin-bottom: 6px; }
 .contact-item p { margin: 0; color: var(--text-2); font-size: 0.96rem; }
-.contact-direct { margin-top: 28px; }
+.contact-direct { margin-top: 28px; line-height: 1.9; }
 .contact-direct a { font-weight: 650; border-bottom: 1px solid var(--green); }
 
 .form {
@@ -1634,6 +1634,8 @@ a.card:hover .card__cta .icon { transform: translateX(4px); }
 }
 @media (max-width: 560px) {
   .form__row { grid-template-columns: 1fr; }
+  .form__send { width: 100%; }
+  .form__send .btn { flex: 1 1 100%; }
 }
 
 /* ---------- Lecteur vidéo (fenêtre) ---------- */
