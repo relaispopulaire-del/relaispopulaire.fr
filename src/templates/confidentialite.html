@@ -5,7 +5,7 @@
   <div class="container">
     <p class="kicker">Vos données</p>
     <h1 class="display">Confidentialité</h1>
-    <p class="lead">En bref&#8239;: ce site ne dépose aucun cookie, n’utilise aucun outil de mesure d’audience et n’affiche aucune publicité.</p>
+    <p class="lead">En bref&#8239;: ce site ne dépose aucun cookie et n’affiche aucune publicité.{% if counter %} Il compte ses visites, sans chercher à savoir qui vous êtes.{% endif %}</p>
   </div>
 </section>
 
@@ -14,6 +14,7 @@
     <ul class="toc" aria-label="Sommaire">
       <li><a href="#responsable">Responsable</a></li>
       <li><a href="#cookies">Cookies et traceurs</a></li>
+      {% if counter %}<li><a href="#visites">Nombre de visites</a></li>{% endif %}
       <li><a href="#videos">Vidéos YouTube</a></li>
       {% if rpm_live %}<li><a href="#direct">Lecteur du direct</a></li>{% endif %}
       <li><a href="#contact">Messages</a></li>
@@ -25,8 +26,17 @@
       <p>{{ site.legal.publisher }}, joignable à <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
 
       <h2 id="cookies">Cookies et traceurs</h2>
-      <p>Ce site ne dépose <strong>aucun cookie</strong> et n’intègre aucun outil de statistiques, de publicité ou de réseau social susceptible de vous suivre.</p>
+      <p>Ce site ne dépose <strong>aucun cookie</strong> et n’intègre aucun outil{% if not counter %} de statistiques,{% endif %} de publicité ou de réseau social susceptible de vous suivre.</p>
       <p>Seule votre préférence d’affichage des animations (bouton pause) peut être mémorisée dans votre navigateur. Cette information reste sur votre appareil et ne nous est jamais transmise.</p>
+
+      {% if counter %}
+      <h2 id="visites">Nombre de visites</h2>
+      <p>Pour savoir combien de personnes lisent nos articles, ce site utilise <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>, un compteur sans cookie. À chaque page ouverte, il reçoit l’adresse et le titre de la page, le site d’où vous venez, le type de navigateur et de système et la largeur de l’écran.</p>
+      <p>Il n’en garde que des <strong>totaux</strong>, par exemple «&#8239;40 visites depuis la Martinique&#8239;»&#8239;: aucun profil n’est créé et rien n’est transmis à d’autres. Votre adresse IP sert uniquement à trouver votre pays et à ne pas vous compter deux fois. Elle reste en mémoire huit heures au plus et n’est jamais enregistrée.</p>
+      <p>Ce service est édité en Irlande par Martin Tournoij, et ses serveurs se trouvent en Finlande et en Allemagne. Nous nous appuyons sur notre intérêt légitime à mesurer l’audience du média. Vous pouvez refuser d’être compté sur cet appareil&#8239;; ce choix est alors mémorisé dans votre navigateur&#8239;:</p>
+      <p><button class="btn btn--ghost btn--sm" type="button" data-compteur-refus>Ne pas compter mes visites</button></p>
+      <p role="status" data-compteur-etat></p>
+      {% endif %}
 
       <h2 id="videos">Vidéos YouTube</h2>
       <p>Les vignettes des vidéos sont hébergées sur ce site : les afficher ne transmet rien à YouTube. Si l’une d’elles manque, le site affiche à la place celle de YouTube (Google), qui reçoit alors l’adresse IP de votre appareil, comme pour toute image hébergée en ligne.</p>
@@ -56,7 +66,7 @@
       <h2 id="droits">Vos droits</h2>
       <p>Conformément au Règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés, vous disposez d’un droit d’accès, de rectification, d’effacement, d’opposition et de limitation du traitement de vos données. Pour les exercer, écrivez-nous à <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
       <p>Vous pouvez également adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.</p>
-      <p class="muted">Dernière mise à jour&#8239;: 24 décembre 2026.</p>
+      <p class="muted">Dernière mise à jour&#8239;: 27 décembre 2026.</p>
     </div>
   </div>
 </section>

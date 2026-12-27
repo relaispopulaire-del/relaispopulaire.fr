@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Relais Populaire Média — scripts du site (aucune dépendance, aucun traceur)
+   Relais Populaire Média — scripts du site (aucune dépendance, aucun cookie)
    ========================================================================== */
 (function () {
   'use strict';
@@ -571,5 +571,46 @@
       var note = form.querySelector('[data-form-note]');
       if (note) note.hidden = false;
     });
+  }
+
+  /* ------------------------------------------------------------------
+     12. Compteur de visites (GoatCounter) : sans cookie, un envoi par page ouverte.
+         Le bouton de la page Confidentialité le coupe sur l'appareil.
+     ------------------------------------------------------------------ */
+  var counterUrl = doc.getAttribute('data-compteur');
+  var canonical = $('link[rel="canonical"]');
+  if (counterUrl && canonical) {
+    var OPT_OUT = 'skipgc'; // même clé que le script officiel de GoatCounter
+    var page = new URL(canonical.href);
+    var isRefused = function () { return store.get(OPT_OUT) === 't'; };
+    var countVisit = function () {
+      var ref = document.referrer;
+      try { if (new URL(ref).hostname === page.hostname) ref = ''; } catch (e) { /* arrivée directe */ }
+      var data = {
+        p: page.pathname, t: document.title, r: ref, q: window.location.search,
+        s: window.screen.width, b: navigator.webdriver ? 153 : 0, // 153 : navigateur piloté par un robot
+        rnd: Math.random().toString(36).slice(2, 7)
+      };
+      var query = Object.keys(data).map(function (k) { return k + '=' + encodeURIComponent(data[k]); }).join('&');
+      if (navigator.sendBeacon) navigator.sendBeacon(counterUrl + '?' + query);
+    };
+    // Seulement sur le vrai site (pas en local ni dans un cadre), et quand la page est vraiment affichée
+    if (window.location.hostname === page.hostname && window.top === window.self && !isRefused()) {
+      if (document.visibilityState === 'hidden') document.addEventListener('visibilitychange', countVisit, { once: true });
+      else countVisit();
+    }
+    var refuseBtn = $('[data-compteur-refus]');
+    var refuseNote = $('[data-compteur-etat]');
+    if (refuseBtn && refuseNote) {
+      var showRefusal = function () {
+        refuseBtn.textContent = isRefused() ? 'Compter à nouveau mes visites' : 'Ne pas compter mes visites';
+        refuseNote.textContent = isRefused() ? 'Vos visites ne sont plus comptées sur cet appareil.' : '';
+      };
+      refuseBtn.addEventListener('click', function () {
+        store.set(OPT_OUT, isRefused() ? '' : 't');
+        showRefusal();
+      });
+      showRefusal();
+    }
   }
 })();

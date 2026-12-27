@@ -1,6 +1,6 @@
 {% from 'partials/macros.html' import icon %}
 <!DOCTYPE html>
-<html lang="fr"{% if rpm_live %} data-rpm-server="{{ rpm_live }}"{% endif %}>
+<html lang="fr"{% if rpm_live %} data-rpm-server="{{ rpm_live }}"{% endif %}{% if counter %} data-compteur="{{ counter }}/count"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

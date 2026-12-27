@@ -27,6 +27,15 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
 - Une vidéo de la sélection (`src/data/videos.json`) supprimée ou passée en privé sur YouTube
   n’est plus affichée ; elle revient toute seule si elle redevient publique.
 
+## Nombre de visites
+
+- Le compteur est GoatCounter, sans cookie : **relaispopulaire.goatcounter.com** (compte à l’adresse
+  e-mail du média). Il donne les visites par jour, les pages les plus lues et une partie des sources.
+- Le nom du compte est dans `src/data/site.json`, `goatcounter`. Vide : plus aucun compteur, et la
+  page Confidentialité s’adapte toute seule.
+- Pour ne pas compter ses propres visites : page Confidentialité du site, bouton « Ne pas compter
+  mes visites », sur chaque appareil. Les galeries clients ne sont pas comptées.
+
 ## Modifier quelque chose
 
 - Les chiffres (abonnés, vues) : `src/data/site.json`, rubrique `audience`.
