@@ -1751,6 +1751,9 @@ a.card:hover .card__cta .icon { transform: translateX(4px); }
   animation-delay: var(--delay, 0s);
 }
 .js .hero .hero__scene[data-intro] { transform: translateY(-48%) scale(0.94); animation-name: intro-scene; animation-duration: 1.8s; }
+/* Titre et chapeau lisibles dès le premier affichage : ils glissent, sans fondu */
+.js .hero h1[data-intro],
+.js .hero .lead[data-intro] { opacity: 1; }
 @keyframes intro { to { opacity: 1; transform: none; } }
 @keyframes intro-scene { to { opacity: 1; transform: translateY(-48%) scale(1); } }
 @media (max-width: 920px) {

@@ -18,7 +18,7 @@
   <div class="container">
     <div class="embed embed--video" data-watch-player>
       <a class="vcard" href="{{ v.url }}" data-embed-video="{{ v.id }}" data-title="{{ v.title }}" data-thumb target="_blank" rel="noopener">
-        <img src="{{ v.thumb_large }}" srcset="{{ v.srcset }}" sizes="(max-width: 1340px) 94vw, 1280px" alt="" width="1280" height="720" decoding="async" fetchpriority="high" data-yt-thumb data-fallback="{{ v.thumb_hq }}">
+        <img src="{{ v.img }}" srcset="{{ v.srcset }}" sizes="(max-width: 1380px) 92vw, 1280px" alt="{{ v.title }}" width="1280" height="720" decoding="async" fetchpriority="high" data-yt-thumb data-fallback="{{ v.thumb_hq }}">
         <span class="vcard__play">{{ icon('play') }}</span>
         <span class="visually-hidden">Lancer la vidéo</span>
       </a>

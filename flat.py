@@ -3,6 +3,7 @@
 
 - déplace assets/*/* à la racine et réécrit les chemins
 - copie les pages des vidéos (actu/… et video/…), dont les liens partent de la racine du site
+- copie les vignettes des vidéos (vignettes/…)
 - ajoute CNAME (domaine), .nojekyll, et une politique CSP en <meta>
 - retire les fichiers propres à Apache/Netlify
 """
@@ -47,6 +48,10 @@ css = OUT / "style.css"
 css.write_text(css.read_text(encoding="utf-8").replace("../fonts/", ""), encoding="utf-8")
 man = OUT / "site.webmanifest"
 man.write_text(man.read_text(encoding="utf-8").replace("/assets/img/", "/"), encoding="utf-8")
+
+# Vignettes des vidéos (vignettes.py)
+if (DIST / "vignettes").exists():
+    shutil.copytree(DIST / "vignettes", OUT / "vignettes")
 
 # Galeries photo clients (pages autonomes, non indexées) : copiées telles quelles
 GAL = ROOT / "src" / "galerie"

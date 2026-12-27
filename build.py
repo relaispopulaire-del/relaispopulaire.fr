@@ -20,6 +20,8 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup, escape
 
+import vignettes
+
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
@@ -159,6 +161,16 @@ if PAGES_FOR["long"]:
 if PAGES_FOR["shorts"]:
     PAGE_OF.update({v["id"]: f"/actu/{v['slug']}.html" for v in latest["shorts"] if v.get("slug")})
 
+# Vignettes allégées, servies par le site (vignettes.py). GONE : vidéos qui ne sont plus sur YouTube.
+THUMBS, GONE = vignettes.prepare(
+    [s["id"] for n, s in enumerate(latest["shorts"]) if s["id"] in PAGE_OF or n < 30] + [s["id"] for s in vdata["shorts"]],
+    [v["id"] for n, v in enumerate(latest["long"]) if v["id"] in PAGE_OF or n < 3] + [v["id"] for v in vdata["videos"]],
+)
+# Une vidéo de la sélection supprimée ou passée en privé sur YouTube disparaît du site (et revient avec elle)
+for _key in ("videos", "shorts"):
+    vdata[_key] = [v for v in vdata[_key] if v["id"] not in GONE]
+vdata["collab_refs"] = [i for i in vdata["collab_refs"] if i not in GONE]
+
 CATS = {c["id"]: c["label"] for c in vdata["categories"]}
 VIDEOS = {v["id"]: v for v in vdata["videos"]}
 # Titres retravaillés à la main : ils l'emportent sur ceux de YouTube
@@ -260,15 +272,14 @@ def md_article(body):
 
 
 def video_thumbs(vid, kind="max"):
+    """Vignette 16:9 : celle du site, ou à défaut celles de YouTube. thumb_hq sert de secours (main.js)."""
     hq = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+    if vid in THUMBS:
+        return {"thumb_hq": hq, **THUMBS[vid]}
     sd = f"https://i.ytimg.com/vi/{vid}/sddefault.jpg"
     mx = f"https://i.ytimg.com/vi_webp/{vid}/maxresdefault.webp"
-    t = {"thumb_hq": hq, "thumb_sd": sd}
-    if kind == "max":
-        t.update(thumb_large=mx, srcset=f"{hq} 480w, {sd} 640w, {mx} 1280w")
-    else:
-        t.update(thumb_large=sd, srcset=f"{hq} 480w, {sd} 640w")
-    return t
+    srcset = f"{hq} 480w, {sd} 640w" + (f", {mx} 1280w" if kind == "max" else "")
+    return {"thumb_hq": hq, "img": sd, "srcset": srcset}
 
 
 for v in vdata["videos"]:
@@ -279,9 +290,9 @@ for v in vdata["videos"]:
 
 
 def short_item(s):
-    """Short vertical : les miniatures YouTube classiques (4:3) contiennent l'image
-    verticale au centre, recadrée en 9:16 par le CSS ; oar2 est la version verticale HD.
-    Les largeurs du srcset sont celles de la partie utile de chaque image."""
+    """Short vertical : la vignette 9:16 du site, ou à défaut celles de YouTube. Les miniatures
+    YouTube classiques (4:3) contiennent l'image verticale au centre, recadrée en 9:16 par le CSS ;
+    oar2 est la version verticale HD. Les largeurs du srcset sont celles de la partie utile."""
     vid = s["id"]
     base = f"https://i.ytimg.com/vi/{vid}"
     item = {
@@ -290,14 +301,16 @@ def short_item(s):
         "title": ARTICLES.get(vid, {}).get("title") or TITLES.get(vid) or clean_title(s["title"]),
         "url": f"https://www.youtube.com/shorts/{vid}",
         "thumb_hq": f"{base}/hqdefault.jpg",
-        "thumb_sd": f"{base}/sddefault.jpg",
+        "img": f"{base}/sddefault.jpg",
         "srcset": f"{base}/hqdefault.jpg 202w, {base}/sddefault.jpg 270w, {base}/oar2.jpg 720w",
-        "srcset_small": f"{base}/hqdefault.jpg 202w, {base}/sddefault.jpg 270w",
+        "cover": f"{base}/sddefault.jpg",
+        "cover_srcset": f"{base}/hqdefault.jpg 202w, {base}/sddefault.jpg 270w",
         "lang": LANGS.get(vid),
         "page": PAGE_OF.get(vid),
         "published": s.get("published"),
         "date_label": date_label(s["published"]) if s.get("published") else None,
     }
+    item.update(THUMBS.get(vid, {}))
     return item
 
 
@@ -869,6 +882,10 @@ def build():
         if src.exists():
             shutil.copytree(src, DIST / "assets" / sub)
 
+    # vignettes des vidéos
+    if THUMBS:
+        shutil.copytree(vignettes.OUT, DIST / "vignettes")
+
     # minification (sources lisibles dans src/, fichiers compacts dans dist/)
     bin_dir = ROOT / "node_modules" / ".bin"
     if not (bin_dir / "esbuild").exists():
@@ -906,6 +923,7 @@ def build():
         collab_refs=pick(vdata["collab_refs"]),
         services=SERVICES,
         library=LIBRARY,
+        youtube_thumbs=not THUMBS,
         has_actu=bool(ACTU),
         verification=site.get("verification", {}),
         V=VIDEOS,

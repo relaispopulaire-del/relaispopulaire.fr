@@ -16,6 +16,17 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
     YouTube @Relaispopulaire (flux publics, aucune clé nécessaire). Le site n'est
     republié que s'il y a du nouveau.
 
+## Vignettes des vidéos
+
+- `vignettes.py` récupère chez YouTube l’image de chaque vidéo affichée, l’allège (WebP, plusieurs
+  largeurs) et la publie dans `relaispopulaire.fr/vignettes/`. Tout se fait à chaque construction
+  du site, rien n’est à préparer à la main. Une page d’accueil pèse ainsi environ 0,6 Mo sur
+  téléphone, au lieu de 2,6 Mo avec les images de YouTube.
+- Si YouTube ne répond pas, la vidéo garde l’image hébergée par YouTube et le site se construit
+  quand même.
+- Une vidéo de la sélection (`src/data/videos.json`) supprimée ou passée en privé sur YouTube
+  n’est plus affichée ; elle revient toute seule si elle redevient publique.
+
 ## Modifier quelque chose
 
 - Les chiffres (abonnés, vues) : `src/data/site.json`, rubrique `audience`.
@@ -89,7 +100,7 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
 pip install -r requirements.txt
 npm ci
 python3 youtube.py      # facultatif : récupère les dernières vidéos
-python3 build.py        # génère dist/
+python3 build.py        # génère dist/ (RPM_VIGNETTES=off pour construire sans réseau)
 python3 flat.py _site   # version publiée sur GitHub Pages
 ```
 

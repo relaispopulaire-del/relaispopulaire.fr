@@ -1,5 +1,6 @@
 dist/
 _site/
+.vignettes/
 node_modules/
 __pycache__/
 *.pyc

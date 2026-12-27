@@ -88,13 +88,13 @@
   }
 
   /* ------------------------------------------------------------------
-     4. Miniatures YouTube : repli élégant si l'image est absente
+     4. Vignettes des vidéos : repli élégant si l'image est absente
      ------------------------------------------------------------------ */
   function markFallback(img) {
     var host = img.closest('[data-thumb]');
     if (host) host.classList.add('is-fallback');
   }
-  // Miniature absente : on retente avec la version standard (hqdefault),
+  // Vignette absente : on retente avec la version standard de YouTube (hqdefault),
   // puis on affiche une carte-titre aux couleurs du média.
   function retryOrFallback(img) {
     var alt = img.getAttribute('data-fallback');
@@ -108,8 +108,13 @@
   }
   $$('img[data-yt-thumb]').forEach(function (img) {
     var check = function () {
-      // YouTube renvoie une image grise de 120×90 quand la miniature n'existe pas
-      if (img.naturalWidth && img.naturalWidth <= 120) retryOrFallback(img);
+      // YouTube renvoie une image grise de 120×90 quand la miniature n'existe pas. Avec « sizes »,
+      // naturalWidth donne la largeur affichée et non celle du fichier : on relit donc l'image seule.
+      var url = img.currentSrc || img.src;
+      if (!img.naturalWidth || url.indexOf('//i.ytimg.com/') < 0) return;
+      var probe = new Image();
+      probe.onload = function () { if (probe.naturalWidth <= 120) retryOrFallback(img); };
+      probe.src = url;
     };
     if (img.complete) {
       if (img.naturalWidth === 0 && img.getAttribute('loading') !== 'lazy') retryOrFallback(img);

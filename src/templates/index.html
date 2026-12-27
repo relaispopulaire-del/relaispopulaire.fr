@@ -34,8 +34,8 @@
           <div class="orbit__ring">
             {% for s in ring %}
             <div class="orbit__card">
-              <a class="orbit__face" href="{{ s.url }}" data-yt="{{ s.id }}" data-short="1" data-title="{{ s.title }}" tabindex="-1" data-thumb><img src="{{ s.thumb_sd }}" srcset="{{ s.srcset_small }}" sizes="(max-width: 920px) 22vw, 150px" alt="" width="270" height="480" decoding="async" data-yt-thumb data-fallback="{{ s.thumb_hq }}"><span class="orbit__title">{{ s.title }}</span></a>
-              <a class="orbit__face orbit__face--back" href="{{ s.url }}" data-yt="{{ s.id }}" data-short="1" data-title="{{ s.title }}" tabindex="-1"><img src="{{ s.thumb_hq }}" alt="" width="270" height="480" decoding="async" loading="lazy"></a>
+              <a class="orbit__face" href="{{ s.url }}" data-yt="{{ s.id }}" data-short="1" data-title="{{ s.title }}" tabindex="-1" data-thumb><img src="{{ s.cover }}" srcset="{{ s.cover_srcset }}" sizes="(max-width: 600px) 18vw, (max-width: 1200px) 110px, 150px" alt="" width="270" height="480" decoding="async" fetchpriority="low" data-yt-thumb data-fallback="{{ s.thumb_hq }}"><span class="orbit__title">{{ s.title }}</span></a>
+              <a class="orbit__face orbit__face--back" href="{{ s.url }}" data-yt="{{ s.id }}" data-short="1" data-title="{{ s.title }}" tabindex="-1"><img src="{{ s.cover }}" srcset="{{ s.cover_srcset }}" sizes="(max-width: 600px) 18vw, (max-width: 1200px) 110px, 150px" alt="" width="270" height="480" decoding="async" loading="lazy"></a>
             </div>
             {% endfor %}
           </div>
@@ -96,8 +96,8 @@
 
   <div class="marquee marquee--shorts" data-reveal>
     <ul class="marquee__track">
-      {% for s in reel_shorts %}<li>{{ scard(s, sizes='(max-width: 700px) 40vw, 205px') }}</li>{% endfor %}
-      {% for s in reel_shorts %}<li aria-hidden="true" data-dup>{{ scard(s, hidden=true, sizes='(max-width: 700px) 40vw, 205px') }}</li>{% endfor %}
+      {% for s in reel_shorts %}<li>{{ scard(s, sizes='(max-width: 1200px) 150px, 205px') }}</li>{% endfor %}
+      {% for s in reel_shorts %}<li aria-hidden="true" data-dup>{{ scard(s, hidden=true, sizes='(max-width: 1200px) 150px, 205px') }}</li>{% endfor %}
     </ul>
   </div>
 </section>
@@ -200,7 +200,7 @@
     <div class="feature">
       <article class="feature__main" data-reveal>
         <a class="vcard" href="{{ main.page or main.url }}" data-yt="{{ main.id }}" data-title="{{ main.title }}" data-thumb>
-          <img src="{{ main.thumb_large }}" srcset="{{ main.srcset }}" sizes="(max-width: 860px) 92vw, 760px" alt="" width="1280" height="720" loading="lazy" decoding="async" data-yt-thumb data-fallback="{{ main.thumb_hq }}">
+          <img src="{{ main.img }}" srcset="{{ main.srcset }}" sizes="(max-width: 860px) 92vw, (max-width: 1400px) 55vw, 760px" alt="" width="1280" height="720" loading="lazy" decoding="async" data-yt-thumb data-fallback="{{ main.thumb_hq }}">
           <span class="vcard__play">{{ icon('play') }}</span>
           <span class="visually-hidden">Regarder la vidéo</span>
         </a>

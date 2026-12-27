@@ -42,7 +42,9 @@
 <link rel="icon" href="{{ root }}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ root }}assets/img/apple-touch-icon.png">
 <link rel="manifest" href="{{ root }}site.webmanifest">
+{% if youtube_thumbs %}
 <link rel="preconnect" href="https://i.ytimg.com">
+{% endif %}
 <link rel="preload" href="{{ root }}assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ root }}assets/css/style.css?v={{ v_css }}">
 <script>{{ head_script }}</script>

@@ -17,7 +17,7 @@
 {% macro row(s, eager=false) -%}
 <li class="actu-row">
   <a class="actu-row__thumb vcard vcard--short" href="{{ s.page }}" data-thumb tabindex="-1" aria-hidden="true">
-    <img src="{{ s.thumb_sd }}" srcset="{{ s.srcset_small }}" sizes="120px" alt="" width="270" height="480" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" data-yt-thumb data-fallback="{{ s.thumb_hq }}">
+    <img src="{{ s.cover }}" srcset="{{ s.cover_srcset }}" sizes="(max-width: 700px) 78px, 104px" alt="" width="270" height="480" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" data-yt-thumb data-fallback="{{ s.thumb_hq }}">
     <span class="vcard__play">{{ icon('play') }}</span>
   </a>
   <div class="actu-row__body">
