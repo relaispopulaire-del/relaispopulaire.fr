@@ -35,7 +35,7 @@ Il était contre le barrage. Il le soutient désormais, et réclame une étude s
 
 Félix Mérine juge le blocage « légitime », même s'il pèse sur l'économie de la commune. Il dit avoir « essayé de tout faire ». La ministre des Outre-mer, venue voir les dégâts, lui a promis davantage de moyens avec un plan Sargasses 3, indique-t-il. Il demande maintenant du concret.
 
-En dix ans, la ville a dépensé plus de 4 millions d'euros contre les sargasses, selon son maire, [cité par Sud Radio et l'AFP](https://www.sudradio.fr/societe/avant-cetait-le-paradis-en-martinique-lenfer-des-sargasses). La commune compte environ 21 500 habitants.
+En dix ans, la ville a dépensé plus de 4 millions d'euros contre les sargasses, selon son maire, [cité par l'AFP](https://figaronautisme.meteoconsult.fr/actus-nautisme-flash/2026-09-30/92748-avant-c-etait-le-paradis-dans-les-antilles-francaises-l-enfer-des-sargasses). La commune compte environ 21 500 habitants.
 
 ## Une question qui reste ouverte
 
