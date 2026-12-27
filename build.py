@@ -181,7 +181,7 @@ LANGS = {s["id"]: s["lang"] for s in vdata["shorts"] if s.get("lang")}
 # ------------------------------------------------------------------ articles
 # Un article par Short : src/articles/<adresse>.md. En tête du fichier, entre deux lignes « --- » :
 # id (identifiant YouTube), titre, description (pour Google), themes (séparés par des virgules),
-# maj (date de mise à jour). Puis le texte : le premier paragraphe est le chapeau ; « ## » un
+# maj (date de mise à jour), image (facultatif). Puis le texte : le premier paragraphe est le chapeau ; « ## » un
 # intertitre ; « - » une liste ; « > Terme : valeur » une ligne de l'encadré « en bref » ;
 # **gras**, *italique*, [lien](https://…) ou [lien](@identifiant YouTube) vers un autre article.
 ARTICLES_DIR = SRC / "articles"
@@ -209,6 +209,7 @@ def load_articles():
             "description": meta["description"],
             "themes": [t.strip() for t in meta.get("themes", "").split(",") if t.strip()],
             "modified": meta.get("maj", ""),
+            "image": meta.get("image", ""),  # « plan » : la liste de l'actu montre l'image de la page, pas la couverture
             "body": m.group(2),
         }
     return found
@@ -385,6 +386,7 @@ def short_page_item(s, rank):
         modified = art["modified"] if art["modified"] > s["published"][:10] else ""
         article.update(
             themes=art["themes"],
+            image=art["image"],
             modified=modified,
             modified_full=date_full(modified + "T12:00:00-04:00") if modified else "",
         )

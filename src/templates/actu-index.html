@@ -15,9 +15,10 @@
 </section>
 
 {% macro row(s, eager=false) -%}
+{% set plan = s.article and s.article.image == 'plan' %}
 <li class="actu-row">
   <a class="actu-row__thumb vcard vcard--short" href="{{ s.page }}" data-thumb tabindex="-1" aria-hidden="true">
-    <img src="{{ s.cover }}" srcset="{{ s.cover_srcset }}" sizes="(max-width: 700px) 78px, 104px" alt="" width="270" height="480" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" data-yt-thumb data-fallback="{{ s.thumb_hq }}">
+    <img src="{{ s.img if plan else s.cover }}" srcset="{{ s.srcset if plan else s.cover_srcset }}" sizes="(max-width: 700px) 78px, 104px" alt="" width="270" height="480" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" data-yt-thumb data-fallback="{{ s.thumb_hq }}">
     <span class="vcard__play">{{ icon('play') }}</span>
   </a>
   <div class="actu-row__body">
