@@ -53,7 +53,7 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
   l’heure qui suit la publication sur YouTube, et restent en ligne ensuite (un lien partagé ne
   casse pas).
 - Une page contient le titre, la date, le lecteur et un texte : l’**article** du Short s’il en a
-  un (voir « Un article par Short »), sinon sa **description YouTube**. Un Short sans article ni
+  un (voir « Un article par Short, et par enquête »), sinon sa **description YouTube**. Un Short sans article ni
   description donne une page sans texte : pour qu’elle compte sur Google, écrire son article, ou
   au moins deux ou trois phrases de description sur YouTube (qui, où, quand, quoi).
 - Google se voit proposer les 14 derniers Shorts, plus tous ceux dont la description fait au
@@ -65,18 +65,20 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
   ancien, retirer son bloc de `src/data/latest.json`, rubrique `shorts`.
 - Les vidéos longues ont leur page de la même façon (`relaispopulaire.fr/video/…`, avec sommaire
   cliquable quand la description YouTube contient des repères « 00:38 Titre ») : le texte de la
-  page est la description YouTube, sans les hashtags. Une vidéo sans description (moins de
-  120 caractères) n’a pas de page. Pour tout désactiver : `"long": false` dans
+  page est son article ou, à défaut, la description YouTube sans les hashtags. Une vidéo sans
+  article ni description (moins de 120 caractères) n’a pas de page. Sans article, le titre et le
+  résumé montrés par Google se règlent dans `src/data/videos.json`, rubriques `titles` et `resumes` :
+  y mettre les mots que les gens cherchent (qui, quoi, où). Pour tout désactiver : `"long": false` dans
   `src/data/site.json`, rubrique `video_pages`.
 - Pour garder une vidéo longue sans page tant que son texte n’est pas au point (vidéo réalisée
   pour un client à signaler comme partenariat, description à corriger sur YouTube) : ajouter son
   identifiant YouTube à `long_skip`, même rubrique. L’en retirer quand c’est réglé.
 
-## Un article par Short
+## Un article par Short, et par enquête
 
-- Le texte d’une page de Short vient d’un fichier `src/articles/<adresse>.md`, un par Short. Sans
-  fichier, la page affiche la description YouTube, comme avant.
-- En tête du fichier, entre deux lignes `---` : `id` (l’identifiant YouTube du Short), `titre`
+- Le texte d’une page vient d’un fichier `src/articles/<adresse>.md`, un par vidéo : Short (page
+  `/actu/…`) ou vidéo longue (page `/video/…`). Sans fichier, la page affiche la description YouTube.
+- En tête du fichier, entre deux lignes `---` : `id` (l’identifiant YouTube de la vidéo), `titre`
   (le titre de la page : il remplace celui de YouTube partout sur le site), `description` (le
   résumé affiché par Google, 160 caractères au plus), `themes` (séparés par des virgules), `photo`
   (ce que montre la photo de la page, en une phrase de 60 à 130 caractères : c’est le texte que
@@ -107,8 +109,10 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
   vide exprès : le titre est écrit juste à côté, un lecteur d’écran le lirait deux fois.
 - Codes de validation Google Search Console et Bing Webmaster Tools : `src/data/site.json`,
   rubrique `verification`. Coller le code, publier, puis cliquer sur « Valider » chez Google ou Bing.
-- `sitemap.xml`, `robots.txt` et `llms.txt` (fiche du média pour les assistants IA) sont
-  générés à chaque construction.
+- `sitemap.xml`, `flux.xml`, `robots.txt` et `llms.txt` (fiche du média pour les assistants IA) sont
+  générés à chaque construction. Le plan du site décrit la vidéo de chaque page et signale à Google
+  Actualités les articles des deux derniers jours. `flux.xml` est le flux RSS des 30 derniers
+  articles et enquêtes.
 - IndexNow : à chaque publication, les pages mises à jour sont signalées à Bing et aux moteurs
   associés (`indexnow.py` ; clé publique `indexnow_key` dans `site.json`).
 

@@ -30,32 +30,7 @@
 
     <div class="short-page__more">
       {% if v.article %}
-      <div class="prose article">
-        {% if v.article.facts %}
-        <dl class="facts" aria-label="En bref">
-          {% for term, value in v.article.facts %}
-          <div><dt>{{ term }}</dt><dd>{{ value }}</dd></div>
-          {% endfor %}
-        </dl>
-        {% endif %}
-        {% for b in v.article.blocks %}
-        {% if b.type == 'h2' %}
-        <h2>{{ b.html }}</h2>
-        {% elif b.type == 'ul' %}
-        <ul>
-          {% for row in b.rows %}
-          <li>{{ row }}</li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <p>{{ b.html }}</p>
-        {% endif %}
-        {% endfor %}
-        {% if v.article.themes %}
-        <p class="article__themes"><span>Thèmes</span> {{ v.article.themes|join(' · ') }}</p>
-        {% endif %}
-        <p class="article__note">Article de Relais Populaire, rédigé à partir de son reportage vidéo. Une erreur, une précision à apporter&#8239;? <a href="/contact.html">Écris-nous</a>.</p>
-      </div>
+      {% include 'partials/article.html' %}
       {% elif v.paragraphs %}
       <div class="prose">
         {% for par in v.paragraphs %}

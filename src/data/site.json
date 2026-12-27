@@ -43,7 +43,7 @@
   "video_pages": {
     "shorts": true,
     "long": true,
-    "long_skip": ["2fT9Y9GKaNM", "BZqTsPpRCow", "dBj9_5kgpX8"]
+    "long_skip": ["2fT9Y9GKaNM", "BZqTsPpRCow"]
   },
   "verification": {
     "google": "",

@@ -32,7 +32,7 @@
 {% if page.video.article.modified %}
 <meta property="article:modified_time" content="{{ page.video.article.modified }}T12:00:00-04:00">
 {% endif %}
-<meta property="article:section" content="Actu">
+<meta property="article:section" content="{{ page.section or 'Actu' }}">
 {% for t in page.video.article.themes %}
 <meta property="article:tag" content="{{ t }}">
 {% endfor %}
@@ -42,6 +42,7 @@
 <link rel="icon" href="{{ root }}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ root }}assets/img/apple-touch-icon.png">
 <link rel="manifest" href="{{ root }}site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Relais Populaire : l’actu et les enquêtes" href="{{ site.url }}/flux.xml">
 {% if youtube_thumbs %}
 <link rel="preconnect" href="https://i.ytimg.com">
 {% endif %}

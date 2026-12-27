@@ -1483,6 +1483,7 @@ a.card:hover .card__cta .icon { transform: translateX(4px); }
   text-wrap: balance;
   transition: color 0.25s;
 }
+.vitem__text { display: block; margin-top: 8px; color: var(--text-2); font-size: 0.95rem; line-height: 1.5; text-wrap: pretty; }
 .vitem:hover .vitem__title { color: #fff; text-decoration: underline; text-decoration-color: var(--green); text-underline-offset: 4px; }
 
 .hscroll {

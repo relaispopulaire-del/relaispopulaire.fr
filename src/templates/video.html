@@ -10,7 +10,10 @@
   <div class="container">
     <p class="kicker"><a href="/video/">Enquêtes et reportages</a>{% if v.curated and v.cat_label != 'Enquêtes' %} <span aria-hidden="true">·</span> {{ v.cat_label }}{% endif %}</p>
     <h1 class="display">{{ v.title }}</h1>
-    <p class="watch__date">Publié le <time datetime="{{ v.published }}">{{ v.date_full }}</time> par Relais Populaire</p>
+    <p class="watch__date">Publié le <time datetime="{{ v.published }}">{{ v.date_full }}</time> par Relais Populaire{% if v.article and v.article.modified %} · mis à jour le <time datetime="{{ v.article.modified }}">{{ v.article.modified_full }}</time>{% endif %}</p>
+    {% if v.article and v.article.lede %}
+    <p class="article__lede">{{ v.article.lede }}</p>
+    {% endif %}
   </div>
 </section>
 
@@ -32,12 +35,16 @@
     </div>
 
     <div class="watch__text{% if v.chapters %} watch__text--chapters{% endif %}">
+      {% if v.article %}
+      {% include 'partials/article.html' %}
+      {% else %}
       <div class="prose">
         <h2>À propos de cette vidéo</h2>
         {% for par in v.paragraphs %}
         <p>{{ par }}</p>
         {% endfor %}
       </div>
+      {% endif %}
       {% if v.chapters %}
       <aside class="watch__aside" aria-labelledby="sommaire-title">
         <h2 class="kicker" id="sommaire-title">Au sommaire</h2>

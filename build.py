@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -75,6 +76,48 @@ def clean_title(t):
     if t[:1].islower():
         t = t[0].upper() + t[1:]
     return t
+
+
+# ------------------------------------------------------------------ articles
+# Un article par vidéo (Short ou enquête) : src/articles/<adresse>.md. En tête du fichier, entre deux lignes « --- » :
+# id (identifiant YouTube), titre, description (pour Google), themes (séparés par des virgules),
+# photo (ce que montre la photo de la page), maj (date de mise à jour), image (facultatif). Puis le
+# texte : le premier paragraphe est le chapeau ; « ## » un intertitre ; « - » une liste ;
+# « > Terme : valeur » une ligne de l'encadré « en bref » ;
+# **gras**, *italique*, [lien](https://…) ou [lien](@identifiant YouTube) vers un autre article.
+ARTICLES_DIR = SRC / "articles"
+INLINE_RE = re.compile(r"\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)")
+
+
+def load_articles():
+    found = {}
+    for path in sorted(ARTICLES_DIR.glob("*.md")) if ARTICLES_DIR.exists() else []:
+        raw = re.sub(r"(?<=\w)'(?=\w)", "’", path.read_text(encoding="utf-8"))  # l'île → l’île
+        m = re.match(r"\s*---\n(.*?)\n---\n(.*)", raw, flags=re.S)
+        if not m:
+            raise SystemExit(f"Article sans en-tête « --- » : {path.name}")
+        meta = {}
+        for line in m.group(1).splitlines():
+            if ":" in line:
+                key, value = line.split(":", 1)
+                meta[key.strip().lower()] = value.strip()
+        missing = [k for k in ("id", "titre", "description") if not meta.get(k)]
+        if missing:
+            raise SystemExit(f"Article {path.name} : il manque {', '.join(missing)}")
+        found[meta["id"]] = {
+            "file": path.name,
+            "title": meta["titre"],
+            "description": meta["description"],
+            "themes": [t.strip() for t in meta.get("themes", "").split(",") if t.strip()],
+            "photo": meta.get("photo", ""),  # texte alternatif de la photo, pour Google et les lecteurs d'écran
+            "modified": meta.get("maj", ""),
+            "image": meta.get("image", ""),  # « plan » : la liste de l'actu et les liens partagés montrent l'image de la page, pas la couverture
+            "body": m.group(2),
+        }
+    return found
+
+
+ARTICLES = load_articles()
 
 
 # ---------------------------------------------------------------- pages vidéo
@@ -152,7 +195,9 @@ def linkify(line):
 
 
 def has_page(v):
-    return bool(v.get("slug")) and len(plain_text(parse_description(v.get("description"))[0])) >= MIN_TEXT
+    """Une vidéo longue a sa page si elle a un article ou, à défaut, une vraie description YouTube."""
+    return bool(v.get("slug")) and (
+        v["id"] in ARTICLES or len(plain_text(parse_description(v.get("description"))[0])) >= MIN_TEXT)
 
 
 # Adresse de la page de chaque vidéo qui en a une : {identifiant YouTube: "/actu/….html"}
@@ -178,50 +223,9 @@ VIDEOS = {v["id"]: v for v in vdata["videos"]}
 # Titres retravaillés à la main : ils l'emportent sur ceux de YouTube
 TITLES = {v["id"]: v["title"] for v in vdata["videos"] + vdata["shorts"]}
 TITLES.update(vdata.get("titles", {}))
-PHOTOS = vdata.get("photos", {})  # ce que montre la miniature des vidéos longues (les Shorts : en tête de leur article)
+PHOTOS = vdata.get("photos", {})  # ce que montre la miniature des vidéos longues sans article
+RESUMES = vdata.get("resumes", {})  # leur résumé pour Google, à la place du début de la description YouTube
 LANGS = {s["id"]: s["lang"] for s in vdata["shorts"] if s.get("lang")}
-
-# ------------------------------------------------------------------ articles
-# Un article par Short : src/articles/<adresse>.md. En tête du fichier, entre deux lignes « --- » :
-# id (identifiant YouTube), titre, description (pour Google), themes (séparés par des virgules),
-# photo (ce que montre la photo de la page), maj (date de mise à jour), image (facultatif). Puis le
-# texte : le premier paragraphe est le chapeau ; « ## » un intertitre ; « - » une liste ;
-# « > Terme : valeur » une ligne de l'encadré « en bref » ;
-# **gras**, *italique*, [lien](https://…) ou [lien](@identifiant YouTube) vers un autre article.
-ARTICLES_DIR = SRC / "articles"
-INLINE_RE = re.compile(r"\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)")
-
-
-def load_articles():
-    found = {}
-    for path in sorted(ARTICLES_DIR.glob("*.md")) if ARTICLES_DIR.exists() else []:
-        raw = re.sub(r"(?<=\w)'(?=\w)", "’", path.read_text(encoding="utf-8"))  # l'île → l’île
-        m = re.match(r"\s*---\n(.*?)\n---\n(.*)", raw, flags=re.S)
-        if not m:
-            raise SystemExit(f"Article sans en-tête « --- » : {path.name}")
-        meta = {}
-        for line in m.group(1).splitlines():
-            if ":" in line:
-                key, value = line.split(":", 1)
-                meta[key.strip().lower()] = value.strip()
-        missing = [k for k in ("id", "titre", "description") if not meta.get(k)]
-        if missing:
-            raise SystemExit(f"Article {path.name} : il manque {', '.join(missing)}")
-        found[meta["id"]] = {
-            "file": path.name,
-            "title": meta["titre"],
-            "description": meta["description"],
-            "themes": [t.strip() for t in meta.get("themes", "").split(",") if t.strip()],
-            "photo": meta.get("photo", ""),  # texte alternatif de la photo, pour Google et les lecteurs d'écran
-            "modified": meta.get("maj", ""),
-            "image": meta.get("image", ""),  # « plan » : la liste de l'actu et les liens partagés montrent l'image de la page, pas la couverture
-            "body": m.group(2),
-        }
-    return found
-
-
-ARTICLES = load_articles()
-
 
 def md_inline(text):
     """Texte d'article → HTML sûr (gras, italique, liens)."""
@@ -289,6 +293,7 @@ def video_thumbs(vid, kind="max"):
 
 
 for v in vdata["videos"]:
+    v["title"] = ARTICLES.get(v["id"], {}).get("title") or TITLES[v["id"]]
     v["cat_label"] = CATS[v["cat"]]
     v.update(video_thumbs(v["id"], v.get("thumb", "max")))
     v["url"] = f"https://www.youtube.com/watch?v={v['id']}"
@@ -326,7 +331,7 @@ def long_item(v):
     item = video_thumbs(vid, cur.get("thumb", "max" if v.get("maxres", True) else "sd"))
     item.update(
         id=vid,
-        title=TITLES.get(vid) or clean_title(v["title"]),
+        title=ARTICLES.get(vid, {}).get("title") or TITLES.get(vid) or clean_title(v["title"]),
         url=f"https://www.youtube.com/watch?v={vid}",
         page=PAGE_OF.get(vid),
         cat_label=CATS.get(cur.get("cat"), "Vidéo"),
@@ -335,6 +340,21 @@ def long_item(v):
         date_label=date_label(v["published"]),
     )
     return item
+
+
+def article_of(vid, published):
+    """L'article d'une vidéo (src/articles/…), prêt pour les gabarits, ou None."""
+    art = ARTICLES.get(vid)
+    if not art:
+        return None
+    modified = art["modified"] if art["modified"] > published[:10] else ""
+    return {
+        **md_article(art["body"]),
+        "themes": art["themes"],
+        "image": art["image"],
+        "modified": modified,
+        "modified_full": date_full(modified + "T12:00:00-04:00") if modified else "",
+    }
 
 
 def video_page_item(v):
@@ -352,11 +372,15 @@ def video_page_item(v):
         date_full=date_full(v["published"]),
         paragraphs=[Markup("<br>").join(linkify(l) for l in par) for par in paragraphs],
         chapters=chapters,
-        summary=shorten(plain_text(paragraphs)),
-        photo=PHOTOS.get(v["id"]) or item["title"],
+        summary=RESUMES.get(v["id"]) or shorten(plain_text(paragraphs)),
+        photo=ARTICLES.get(v["id"], {}).get("photo") or PHOTOS.get(v["id"]) or item["title"],
+        video_title=TITLES.get(v["id"]) or clean_title(v["title"]),
+        article=article_of(v["id"], v["published"]),
         image=f"{base}/maxresdefault.jpg" if big else f"{base}/sddefault.jpg",
         image_size=(1280, 720) if big else (640, 480),
     )
+    if item["article"]:
+        item.update(summary=ARTICLES[v["id"]]["description"], paragraphs=[])
     return item
 
 
@@ -385,24 +409,15 @@ def short_page_item(s, rank):
         image_size=(1280, 720) if big else (480, 360),
         video_title=TITLES.get(s["id"]) or clean_title(s["title"]),
         photo=ARTICLES.get(s["id"], {}).get("photo") or item["title"],
-        article=None,
+        article=article_of(s["id"], s["published"]),
     )
-    art = ARTICLES.get(s["id"])
-    if art:
-        article = md_article(art["body"])
-        modified = art["modified"] if art["modified"] > s["published"][:10] else ""
-        article.update(
-            themes=art["themes"],
-            image=art["image"],
-            modified=modified,
-            modified_full=date_full(modified + "T12:00:00-04:00") if modified else "",
-        )
-        if art["image"] == "plan":
+    if item["article"]:
+        if item["article"]["image"] == "plan":
             own = vignettes.share(s["id"]) if s["id"] in THUMBS else None
             item.update(image=f"{site['url']}{own}" if own else f"{base}/oar2.jpg",
                         image_size=vignettes.SHARE if own else (1080, 1920))
         # Un Short qui a son article reste proposé à Google, même quand il n'est plus parmi les derniers
-        item.update(article=article, summary=art["description"], indexable=True, paragraphs=[])
+        item.update(summary=ARTICLES[s["id"]]["description"], indexable=True, paragraphs=[])
     return item
 
 
@@ -628,8 +643,9 @@ for _i, _v in enumerate(LIBRARY):
         "title": page_title(_v["title"]),
         "description": _v["summary"],
         "crumbs": [("Enquêtes et reportages", "/video/"), (_v["title"], _v["page"])],
-        "priority": "0.6", "lastmod": _v["published"][:10],
-        "og_type": "video.other", "og_image": _v["image"], "og_image_w": _v["image_size"][0],
+        "priority": "0.7" if _v["article"] else "0.6", "section": "Enquêtes",
+        "lastmod": max(_v["published"][:10], (_v["article"] or {}).get("modified", "")),
+        "og_type": "article" if _v["article"] else "video.other", "og_image": _v["image"], "og_image_w": _v["image_size"][0],
         "og_image_h": _v["image_size"][1], "og_image_alt": _v["photo"],
         "video": _v, "related": related(_i),
     })
@@ -715,7 +731,7 @@ def jsonld(page):
             "description": page["description"],
             "inLanguage": "fr-FR",
             "isPartOf": {"@id": f"{url}/#site"},
-            "about": {"@id": org_id},
+            **({} if page.get("video") else {"about": {"@id": org_id}}),
             "primaryImageOfPage": {
                 "@type": "ImageObject",
                 "url": page.get("og_image") or f"{url}/assets/img/og-image.jpg",
@@ -773,7 +789,7 @@ def jsonld(page):
                 "author": {"@id": org_id},
                 "publisher": {"@id": org_id},
                 "mainEntityOfPage": {"@id": f"{page_url}#page"},
-                "articleSection": "Actu",
+                "articleSection": page.get("section", "Actu"),
                 "keywords": art["themes"],
                 "wordCount": art["words"],
                 "inLanguage": "fr-FR",
@@ -857,6 +873,66 @@ def llms_txt():
         if soc.get("url"):
             out.append(f"- [{soc['name']} {soc['handle']}]({soc['url']})")
     return "\n".join(out) + "\n"
+
+
+def sitemap_xml():
+    """Plan du site pour Google et Bing. Chaque page de vidéo décrit sa vidéo (balises « video ») ;
+    les articles des deux derniers jours sont signalés à Google Actualités (balises « news »)."""
+    urls = []
+    for p in PAGES + VIDEO_PAGES:
+        if not p.get("sitemap", True):
+            continue
+        v, extra = p.get("video"), ""
+        if v:
+            extra = (
+                f"<video:video><video:thumbnail_loc>{escape(v['image'])}</video:thumbnail_loc>"
+                f"<video:title>{escape(v['title'])}</video:title>"
+                f"<video:description>{escape(v['summary'])}</video:description>"
+                f"<video:player_loc>https://www.youtube.com/embed/{v['id']}</video:player_loc>"
+                f"<video:publication_date>{v['published']}</video:publication_date></video:video>"
+            )
+            age = datetime.now(timezone.utc) - datetime.fromisoformat(v["published"])
+            if v["article"] and age < timedelta(days=2):
+                extra += (
+                    f"<news:news><news:publication><news:name>{escape(site['name'])}</news:name>"
+                    "<news:language>fr</news:language></news:publication>"
+                    f"<news:publication_date>{v['published']}</news:publication_date>"
+                    f"<news:title>{escape(v['title'])}</news:title></news:news>"
+                )
+        urls.append(f"  <url><loc>{site['url']}{p['path']}</loc><lastmod>{page_lastmod(p)}</lastmod>"
+                    f"<priority>{p['priority']}</priority>{extra}</url>")
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+        ' xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"'
+        ' xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"
+    )
+
+
+def rss_xml():
+    """Flux RSS : les 30 derniers articles et enquêtes, pour les lecteurs d'actualités et Google Discover."""
+    items = sorted((v for v in ACTU + LIBRARY if v["article"] or v in LIBRARY),
+                   key=lambda v: v["published"], reverse=True)[:30]
+    rows = []
+    for v in items:
+        link = f"{site['url']}{v['page']}"
+        rows.append(
+            f"  <item><title>{escape(v['title'])}</title><link>{link}</link>"
+            f"<guid isPermaLink=\"true\">{link}</guid>"
+            f"<pubDate>{format_datetime(datetime.fromisoformat(v['published']))}</pubDate>"
+            f"<description>{escape(v['summary'])}</description>"
+            f"<category>{'Actu' if v['page'].startswith('/actu/') else 'Enquêtes'}</category>"
+            f"<media:content url=\"{escape(v['image'])}\" medium=\"image\""
+            f" width=\"{v['image_size'][0]}\" height=\"{v['image_size'][1]}\"/></item>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">\n'
+        f"<channel><title>{escape(site['name'])}</title><link>{site['url']}/</link>"
+        f"<description>{escape(site['description'])}</description><language>fr</language>"
+        f"<atom:link href=\"{site['url']}/flux.xml\" rel=\"self\" type=\"application/rss+xml\"/>\n"
+        + "\n".join(rows) + "\n</channel></rss>\n"
+    )
 
 
 def wa_link(text, url):
@@ -966,20 +1042,8 @@ def build():
         (DIST / page["out"]).parent.mkdir(parents=True, exist_ok=True)
         (DIST / page["out"]).write_text(html, encoding="utf-8")
 
-    # sitemap
-    urls = []
-    for p in PAGES + VIDEO_PAGES:
-        if p.get("sitemap", True):
-            lastmod = page_lastmod(p)
-            urls.append(
-                f"  <url><loc>{site['url']}{p['path']}</loc><lastmod>{lastmod}</lastmod>"
-                f"<priority>{p['priority']}</priority></url>"
-            )
-    (DIST / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n",
-        encoding="utf-8",
-    )
+    (DIST / "sitemap.xml").write_text(sitemap_xml(), encoding="utf-8")
+    (DIST / "flux.xml").write_text(rss_xml(), encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /galerie/\n\nSitemap: {site['url']}/sitemap.xml\n", encoding="utf-8")
 
     # Présentation du média en texte simple, pour les assistants IA qui la lisent (llms.txt)
@@ -1040,11 +1104,11 @@ def build():
         encoding="utf-8",
     )
     print("OK — pages:", ", ".join(p["out"] for p in PAGES), f"+ {len(ACTU)} pages de Shorts, {len(LIBRARY)} de vidéos longues")
-    known = {v["id"] for v in ACTU}
-    print(f"Articles : {sum(1 for v in ACTU if v['article'])} en ligne sur {len(ARTICLES)} fichiers")
+    known = {v["id"] for v in ACTU + LIBRARY}
+    print(f"Articles : {sum(1 for v in ACTU + LIBRARY if v['article'])} en ligne sur {len(ARTICLES)} fichiers")
     for vid, art in ARTICLES.items():
         if vid not in known:
-            print(f"  ATTENTION — {art['file']} : aucun Short avec l'identifiant {vid}, article non publié")
+            print(f"  ATTENTION — {art['file']} : aucune vidéo avec l'identifiant {vid}, article non publié")
         if len(art["description"]) > 165:
             print(f"  ATTENTION — {art['file']} : description de {len(art['description'])} caractères (165 au plus)")
         if not art["photo"]:
