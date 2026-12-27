@@ -3,6 +3,7 @@ id: YE4Z3SyWWik
 titre: « Où va l'argent de nos impôts ? » : Anne-Laure Delatte en Martinique
 description: Mercredi 16 décembre 2026, Squat my Brain recevait l'économiste Anne-Laure Delatte au Rond-Point : dette, aides aux entreprises, retraites… ce qui s'est dit.
 themes: impôts, dette publique, dépenses publiques, Anne-Laure Delatte, Squat my Brain, conférence
+photo: Anne-Laure Delatte, directrice de recherche au CNRS, au micro de Relais Populaire devant un graphique projeté
 maj: 2026-12-23
 image: plan
 ---

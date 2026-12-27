@@ -3,6 +3,7 @@ id: Jjq-FXJA-U4
 titre: Cap sur la Guyane pour les 4e option créole du collège Édouard-Glissant
 description: Au Lamentin, les élèves de 4e option créole du collège Édouard-Glissant préparent un voyage en Guyane et lancent, en créole, un appel aux dons. Reportage.
 themes: collège Édouard-Glissant, Le Lamentin, créole, Guyane, voyage scolaire, cagnotte
+photo: Une femme au micro de Relais Populaire devant des collégiens, avec l'affiche « Cap sur la Guyane ! »
 maj: 2026-12-23
 ---
 

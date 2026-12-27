@@ -3,6 +3,7 @@ id: WhziYr_1Xks
 titre: Jean-Luc Mélenchon au marché Manrina : les producteurs martiniquais en vitrine
 description: Samedi 12 décembre 2026, Jean-Luc Mélenchon, candidat à la présidentielle, a rencontré agriculteurs, artisans et entrepreneurs au marché Manrina, au Lamentin.
 themes: Manrina, Jean-Luc Mélenchon, présidentielle 2027, marché, production locale, Le Lamentin
+photo: Bouteilles de produits locaux sur un étal du marché Manrina, au Lamentin, et visiteurs en discussion
 maj: 2026-12-23
 ---
 

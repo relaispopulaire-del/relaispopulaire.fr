@@ -3,6 +3,7 @@ id: up0TO7Fk4LM
 titre: Au Lorrain, Simplement Beau et Bon mise sur le bokit et les sauces maison
 description: À l'entrée du bourg du Lorrain, l'association Simplement Beau et Bon sert des bokits au jambon de Noël, à la morue ou au lambi, avec des sauces faites maison.
 themes: bokit, Le Lorrain, Simplement Beau et Bon, snack, cuisine antillaise, Nord de la Martinique
+photo: Interview au micro de Relais Populaire sur le stand de Simplement Beau et Bon, au Lorrain
 maj: 2026-12-23
 ---
 

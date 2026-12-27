@@ -3,6 +3,7 @@ id: AoQxtFsMBWo
 titre: Schœlcher : les Jeunes Agriculteurs de Martinique tiennent leur marché de Noël
 description: Mercredi 9 décembre 2026, les Jeunes Agriculteurs de Martinique tenaient leur marché de Noël à Batelière (Schœlcher), un rendez-vous devenu mensuel.
 themes: Jeunes Agriculteurs, marché de Noël, Schœlcher, Batelière, produits locaux, agriculture
+photo: Une femme souriante au micro de Relais Populaire, au marché de Noël des Jeunes Agriculteurs
 maj: 2026-12-23
 ---
 

@@ -3,6 +3,7 @@ id: NKJVEiT_DOY
 titre: Jean-Victor Castor en Martinique : le député de Guyane prône le « marronnage »
 description: En Martinique pour le congrès de Péyi-A, le député de Guyane Jean-Victor Castor appelle à désobéir aux normes qui « empêchent » et à coopérer avec Cuba.
 themes: Jean-Victor Castor, Guyane, Péyi-A, marronnage, Cuba, chlordécone, décolonisation
+photo: Jean-Victor Castor au micro de Relais Populaire, devant la banderole du 2e congrès de Péyi-A
 maj: 2026-12-23
 ---
 

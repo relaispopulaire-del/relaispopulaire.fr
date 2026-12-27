@@ -3,6 +3,7 @@ id: MC9aWbYzDxs
 titre: Au Lorrain, un bilan de santé gratuit pour les Vendredis de la prévention
 description: Vendredi 11 décembre 2026, le centre hospitalier intercommunal Lorrain – Basse-Pointe proposait un bilan de santé complet et gratuit. Reportage et conseils.
 themes: santé, prévention, bilan de santé gratuit, Le Lorrain, Basse-Pointe, centre hospitalier, Nord-Atlantique
+photo: Le Dr Anne-Isabelle Adélaïde, en blouse, au micro de Relais Populaire à l'hôpital du Lorrain
 maj: 2026-12-23
 ---
 

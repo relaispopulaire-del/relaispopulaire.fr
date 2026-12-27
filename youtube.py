@@ -134,7 +134,9 @@ def complete(items, previous, fresh):
                 n += 1
             v["slug"] = slug
             used.add(slug)
-        if "maxres" not in v:
+        # Revérifié tant que la vidéo est dans le flux : la grande miniature arrive parfois après la
+        # vidéo, et elle peut changer. Une adresse périmée donnerait un lien partagé sans image.
+        if "maxres" not in v or v["id"] in in_feed:
             found = has_maxres(v["id"])
             if found is not None:
                 v["maxres"] = found

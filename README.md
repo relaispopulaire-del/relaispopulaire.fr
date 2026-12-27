@@ -78,8 +78,10 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
   fichier, la page affiche la description YouTube, comme avant.
 - En tête du fichier, entre deux lignes `---` : `id` (l’identifiant YouTube du Short), `titre`
   (le titre de la page : il remplace celui de YouTube partout sur le site), `description` (le
-  résumé affiché par Google, 160 caractères au plus), `themes` (séparés par des virgules) et `maj`
-  (date de mise à jour, AAAA-MM-JJ). En option, `image: plan` : la liste de l’actu et l’aperçu des
+  résumé affiché par Google, 160 caractères au plus), `themes` (séparés par des virgules), `photo`
+  (ce que montre la photo de la page, en une phrase de 60 à 130 caractères : c’est le texte que
+  lisent Google et les personnes aveugles ; ne nommer que les personnes identifiées) et `maj` (date
+  de mise à jour, AAAA-MM-JJ). En option, `image: plan` : la liste de l’actu et l’aperçu des
   liens partagés (WhatsApp, Facebook…) montrent alors la même image que la page du Short, au lieu de
   sa couverture YouTube (utile quand la couverture montre quelqu’un d’autre que la personne citée
   dans le titre).
@@ -99,6 +101,10 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
 - Titre et description de chaque page (ce que Google affiche) : `build.py`, liste `PAGES`.
 - Données structurées (schema.org : le média, chaque page, le fil d’Ariane, les services) :
   `build.py`, fonction `jsonld`. Les services de la page Collaborer sont dans `SERVICES`.
+- Descriptions des photos (texte alternatif) : `photo` en tête de chaque article de Short, et
+  `src/data/videos.json`, rubrique `photos`, pour les vidéos longues (identifiant YouTube : ce que
+  montre la miniature). À défaut, c’est le titre. Dans les listes, les vignettes ont une description
+  vide exprès : le titre est écrit juste à côté, un lecteur d’écran le lirait deux fois.
 - Codes de validation Google Search Console et Bing Webmaster Tools : `src/data/site.json`,
   rubrique `verification`. Coller le code, publier, puis cliquer sur « Valider » chez Google ou Bing.
 - `sitemap.xml`, `robots.txt` et `llms.txt` (fiche du média pour les assistants IA) sont

@@ -3,6 +3,7 @@ id: 5gnt_hr_STQ
 titre: Congrès de Péyi-A : au Robert, le mouvement fixe ses orientations politiques
 description: Dimanche 13 décembre 2026, Péyi-A a clos son 2e congrès au Domaine de l'Éden, au Robert : orientations politiques, table ronde et invités internationaux.
 themes: Péyi-A, congrès, Le Robert, Jean-Philippe Nilor, Marcellin Nadeau, politique en Martinique
+photo: Une intervenante au micro, à la tribune du 2e congrès de Péyi-A, au Robert
 maj: 2026-12-23
 ---
 

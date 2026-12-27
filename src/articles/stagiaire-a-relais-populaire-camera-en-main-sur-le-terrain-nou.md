@@ -3,6 +3,7 @@ id: DwVHulP6ogo
 titre: Stagiaire à Relais Populaire : caméra en main, sur le terrain
 description: Six secondes, sans un mot : à Relais Populaire, on apprend caméra en main, sur le terrain. « Nou ké fòmé yo. Sé ta nou. »
 themes: Relais Populaire, stage, formation, vidéo, Martinique
+photo: De dos, un stagiaire en tee-shirt Relais Populaire filme dans un couloir
 maj: 2026-12-23
 ---
 

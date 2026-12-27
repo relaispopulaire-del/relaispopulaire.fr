@@ -3,6 +3,7 @@ id: QuquxX0A54c
 titre: Cynthia Yerro : « On ne peut pas construire ce pays-là en étant divisés »
 description: Maire du Marigot et militante de Péyi-A, Cynthia Yerro revient sur le congrès du mouvement : institut de formation, unité des forces progressistes, jeunesse.
 themes: Cynthia Yerro, Le Marigot, Péyi-A, congrès, jeunesse, formation politique
+photo: Cynthia Yerro au micro de Relais Populaire, devant la banderole du 2e congrès de Péyi-A
 maj: 2026-12-23
 ---
 

@@ -20,7 +20,7 @@
     <div class="short-page__player">
       <div class="embed embed--video embed--short" data-watch-player>
         <a class="vcard" href="{{ v.url }}" data-embed-video="{{ v.id }}" data-title="{{ v.video_title }}" data-thumb target="_blank" rel="noopener">
-          <img src="{{ v.img }}" srcset="{{ v.srcset }}" sizes="(max-width: 460px) 91vw, (max-width: 860px) 420px, 360px" alt="{{ v.title }}" width="270" height="480" decoding="async" fetchpriority="high" data-yt-thumb data-fallback="{{ v.thumb_hq }}">
+          <img src="{{ v.img }}" srcset="{{ v.srcset }}" sizes="(max-width: 460px) 91vw, (max-width: 860px) 420px, 360px" alt="{{ v.photo }}" width="270" height="480" decoding="async" fetchpriority="high" data-yt-thumb data-fallback="{{ v.thumb_hq }}">
           <span class="vcard__play">{{ icon('play') }}</span>
           <span class="visually-hidden">Lancer la vidéo</span>
         </a>

@@ -3,6 +3,7 @@ id: 3CqcMVc-QH8
 titre: Nwel Matinik : ignames, fruits à pain et légumes pays sur l'étal de Noël
 description: À la veille de Noël 2026, Relais Populaire montre un étal de produits locaux en Martinique : ignames, fruits à pain, bananes vertes, christophines, giraumon.
 themes: Noël, Nwel Matinik, marché, produits locaux, igname, fruit à pain, légumes pays
+photo: Caisses de christophines, de patates douces et d'agrumes devant un étal, en Martinique
 maj: 2026-12-25
 ---
 

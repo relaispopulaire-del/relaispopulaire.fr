@@ -3,6 +3,7 @@ id: JZZJO7RDwpU
 titre: Péyi-A ouvre son 2e congrès : une première journée entre militants
 description: Samedi 12 décembre 2026, Péyi-A a ouvert son deuxième congrès à Rivière-Salée par une journée d'ateliers entre militants, sur le thème « Divers mais unis ».
 themes: Péyi-A, congrès, militants, politique en Martinique, Rivière-Salée
+photo: Catherine De Gonzague, badge autour du cou, au micro de Relais Populaire au 2e congrès de Péyi-A
 maj: 2026-12-23
 ---
 

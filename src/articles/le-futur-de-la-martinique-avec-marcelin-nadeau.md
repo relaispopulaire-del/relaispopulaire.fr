@@ -3,6 +3,7 @@ id: l2TjZL1GjvY
 titre: Marcellin Nadeau appelle à l'union des « forces de progrès » en Martinique
 description: Union des « forces de progrès », « dernières colonies », soutien à Jean-Luc Mélenchon pour 2027 : le député Marcellin Nadeau, coprésident de Péyi-A, s'explique.
 themes: Marcellin Nadeau, Péyi-A, Martinique, présidentielle 2027, Jean-Luc Mélenchon, outre-mer
+photo: Marcellin Nadeau au micro de Relais Populaire, sous les palmiers, au 2e congrès de Péyi-A
 maj: 2026-12-23
 ---
 

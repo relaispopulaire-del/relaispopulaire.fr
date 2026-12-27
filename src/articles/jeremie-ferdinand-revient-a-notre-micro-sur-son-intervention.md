@@ -3,6 +3,7 @@ id: Ahl9NEpARR8
 titre: Jérémie Ferdinand : « On ne va pas chercher de palliatif »
 description: Militant de Péyi-A, Jérémie Ferdinand défend une société martiniquaise pensée hors du capitalisme : marchés publics, coopératives, formation politique.
 themes: Jérémie Ferdinand, Péyi-A, congrès, marchés publics, coopératives, formation politique
+photo: Jérémie Ferdinand au micro de Relais Populaire, au 2e congrès de Péyi-A
 maj: 2026-12-23
 ---
 

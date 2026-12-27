@@ -3,6 +3,7 @@ id: OpEl-f7BEog
 titre: Hommage à Dany Rapha, traileuse : « J'aime tellement courir »
 description: Relais Populaire rend hommage à Dany Rapha, traileuse rencontrée au Kilomètre vertical 2025, en Martinique : la course, la forêt et la liberté, avec ses mots.
 themes: Dany Rapha, hommage, trail, Kilomètre vertical, montagne Pelée, Bouliki, Martinique
+photo: Dany Rapha, une coupe à la main, avec un autre coureur du Kilomètre vertical 2025
 maj: 2026-12-27
 ---
 

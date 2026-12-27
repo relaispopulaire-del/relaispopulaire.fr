@@ -3,6 +3,7 @@ id: Rl10t1eemM0
 titre: A2PAEM : brocante de matériel agricole et Chanté Noël à Vilaj Péyi
 description: L'A2PAEM annonce sa première brocante de matériel agricole et d'élevage, samedi 19 décembre 2026 à Vilaj Péyi (Carrère, Le Lamentin), suivie d'un Chanté Noël.
 themes: A2PAEM, élevage, brocante agricole, Vilaj Péyi, Le Lamentin, Chanté Nwel
+photo: Un homme en tee-shirt orange annonce la brocante de l'A2PAEM face à la caméra, de nuit
 maj: 2026-12-23
 ---
 

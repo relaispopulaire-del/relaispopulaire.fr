@@ -178,13 +178,15 @@ VIDEOS = {v["id"]: v for v in vdata["videos"]}
 # Titres retravaillés à la main : ils l'emportent sur ceux de YouTube
 TITLES = {v["id"]: v["title"] for v in vdata["videos"] + vdata["shorts"]}
 TITLES.update(vdata.get("titles", {}))
+PHOTOS = vdata.get("photos", {})  # ce que montre la miniature des vidéos longues (les Shorts : en tête de leur article)
 LANGS = {s["id"]: s["lang"] for s in vdata["shorts"] if s.get("lang")}
 
 # ------------------------------------------------------------------ articles
 # Un article par Short : src/articles/<adresse>.md. En tête du fichier, entre deux lignes « --- » :
 # id (identifiant YouTube), titre, description (pour Google), themes (séparés par des virgules),
-# maj (date de mise à jour), image (facultatif). Puis le texte : le premier paragraphe est le chapeau ; « ## » un
-# intertitre ; « - » une liste ; « > Terme : valeur » une ligne de l'encadré « en bref » ;
+# photo (ce que montre la photo de la page), maj (date de mise à jour), image (facultatif). Puis le
+# texte : le premier paragraphe est le chapeau ; « ## » un intertitre ; « - » une liste ;
+# « > Terme : valeur » une ligne de l'encadré « en bref » ;
 # **gras**, *italique*, [lien](https://…) ou [lien](@identifiant YouTube) vers un autre article.
 ARTICLES_DIR = SRC / "articles"
 INLINE_RE = re.compile(r"\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)")
@@ -210,6 +212,7 @@ def load_articles():
             "title": meta["titre"],
             "description": meta["description"],
             "themes": [t.strip() for t in meta.get("themes", "").split(",") if t.strip()],
+            "photo": meta.get("photo", ""),  # texte alternatif de la photo, pour Google et les lecteurs d'écran
             "modified": meta.get("maj", ""),
             "image": meta.get("image", ""),  # « plan » : la liste de l'actu et les liens partagés montrent l'image de la page, pas la couverture
             "body": m.group(2),
@@ -350,6 +353,7 @@ def video_page_item(v):
         paragraphs=[Markup("<br>").join(linkify(l) for l in par) for par in paragraphs],
         chapters=chapters,
         summary=shorten(plain_text(paragraphs)),
+        photo=PHOTOS.get(v["id"]) or item["title"],
         image=f"{base}/maxresdefault.jpg" if big else f"{base}/sddefault.jpg",
         image_size=(1280, 720) if big else (640, 480),
     )
@@ -380,6 +384,7 @@ def short_page_item(s, rank):
         image=f"{base}/maxresdefault.jpg" if big else f"{base}/hqdefault.jpg",
         image_size=(1280, 720) if big else (480, 360),
         video_title=TITLES.get(s["id"]) or clean_title(s["title"]),
+        photo=ARTICLES.get(s["id"], {}).get("photo") or item["title"],
         article=None,
     )
     art = ARTICLES.get(s["id"])
@@ -625,7 +630,7 @@ for _i, _v in enumerate(LIBRARY):
         "crumbs": [("Enquêtes et reportages", "/video/"), (_v["title"], _v["page"])],
         "priority": "0.6", "lastmod": _v["published"][:10],
         "og_type": "video.other", "og_image": _v["image"], "og_image_w": _v["image_size"][0],
-        "og_image_h": _v["image_size"][1], "og_image_alt": _v["title"],
+        "og_image_h": _v["image_size"][1], "og_image_alt": _v["photo"],
         "video": _v, "related": related(_i),
     })
 
@@ -1042,6 +1047,8 @@ def build():
             print(f"  ATTENTION — {art['file']} : aucun Short avec l'identifiant {vid}, article non publié")
         if len(art["description"]) > 165:
             print(f"  ATTENTION — {art['file']} : description de {len(art['description'])} caractères (165 au plus)")
+        if not art["photo"]:
+            print(f"  ATTENTION — {art['file']} : il manque « photo », ce que montre la photo de la page (voir README)")
     print("CSP hash:", HEAD_SCRIPT_HASH)
 
 
