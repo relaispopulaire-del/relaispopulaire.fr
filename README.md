@@ -70,9 +70,10 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
 - En tête du fichier, entre deux lignes `---` : `id` (l’identifiant YouTube du Short), `titre`
   (le titre de la page : il remplace celui de YouTube partout sur le site), `description` (le
   résumé affiché par Google, 160 caractères au plus), `themes` (séparés par des virgules) et `maj`
-  (date de mise à jour, AAAA-MM-JJ). En option, `image: plan` : la liste de l’actu montre alors la
-  même image que la page du Short, au lieu de sa couverture YouTube (utile quand la couverture
-  montre quelqu’un d’autre que la personne citée dans le titre).
+  (date de mise à jour, AAAA-MM-JJ). En option, `image: plan` : la liste de l’actu et l’aperçu des
+  liens partagés (WhatsApp, Facebook…) montrent alors la même image que la page du Short, au lieu de
+  sa couverture YouTube (utile quand la couverture montre quelqu’un d’autre que la personne citée
+  dans le titre).
 - Ensuite, le texte. Le premier paragraphe est le chapeau. `## ` ouvre un intertitre, `- ` une
   ligne de liste, `> Quand : …` une ligne de l’encadré « en bref ». `**gras**`, `*italique*`,
   `[texte](https://…)` pour un lien, `[texte](@identifiant YouTube)` pour un lien vers l’article

@@ -19,7 +19,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageFilter
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / ".vignettes"  # dossier de travail, ignoré par git ; build.py le copie dans dist/
@@ -36,6 +36,7 @@ FORMATS = {
     "c": (9 / 16, (240, 360), 240, ("oardefault", *COVER), ("cover", "cover_srcset")),
     "h": (16 / 9, (320, 480, 720, 1000, 1280), 720, COVER, ("img", "srcset")),
 }
+SHARE = (1280, 720)  # image de partage : même format que la grande miniature de YouTube
 MISSING = object()  # YouTube répond que l'image n'existe pas (404), à distinguer d'une panne
 
 
@@ -87,6 +88,26 @@ def make(job):
         src = min(sizes, key=lambda w: abs(w - default))
         return {src_key: f"{url}{src}.webp", srcset_key: ", ".join(f"{url}{w}.webp {w}w" for w in sizes)}
     return MISSING  # même la plus petite image a disparu : vidéo supprimée ou passée en privé
+
+
+def share(video_id):
+    """Image de partage (WhatsApp, Facebook, Google) faite avec l'image de la page d'un Short.
+
+    Même présentation que les miniatures de YouTube : l'image verticale au centre et, de chaque
+    côté, la même image agrandie, floue et assombrie. À appeler après prepare().
+    Renvoie son adresse sur le site, ou None si la vignette du Short n'a pas pu être préparée.
+    """
+    files = sorted(OUT.glob(f"{video_id}-v*.webp"), key=lambda f: int(f.stem.rsplit("-v", 1)[1]))
+    if not files:
+        return None
+    width, height = SHARE
+    im = Image.open(files[-1]).convert("RGB")
+    out = crop(im, width / height).resize(SHARE, Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
+    out = ImageEnhance.Brightness(out).enhance(0.4)
+    middle = im.resize((round(height * im.width / im.height), height), Image.LANCZOS)
+    out.paste(middle, ((width - middle.width) // 2, 0))
+    out.save(OUT / f"{video_id}-partage.jpg", "JPEG", quality=86, optimize=True, progressive=True)
+    return f"/vignettes/{video_id}-partage.jpg"
 
 
 def prepare(vertical, horizontal):

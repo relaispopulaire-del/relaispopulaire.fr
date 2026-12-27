@@ -209,7 +209,7 @@ def load_articles():
             "description": meta["description"],
             "themes": [t.strip() for t in meta.get("themes", "").split(",") if t.strip()],
             "modified": meta.get("maj", ""),
-            "image": meta.get("image", ""),  # « plan » : la liste de l'actu montre l'image de la page, pas la couverture
+            "image": meta.get("image", ""),  # « plan » : la liste de l'actu et les liens partagés montrent l'image de la page, pas la couverture
             "body": m.group(2),
         }
     return found
@@ -390,6 +390,10 @@ def short_page_item(s, rank):
             modified=modified,
             modified_full=date_full(modified + "T12:00:00-04:00") if modified else "",
         )
+        if art["image"] == "plan":
+            own = vignettes.share(s["id"]) if s["id"] in THUMBS else None
+            item.update(image=f"{site['url']}{own}" if own else f"{base}/oar2.jpg",
+                        image_size=vignettes.SHARE if own else (1080, 1920))
         # Un Short qui a son article reste proposé à Google, même quand il n'est plus parmi les derniers
         item.update(article=article, summary=art["description"], indexable=True, paragraphs=[])
     return item
@@ -729,13 +733,16 @@ def jsonld(page):
     if page.get("video"):
         v = page["video"]
         base = f"https://i.ytimg.com/vi/{v['id']}"
+        images = [v["image"], f"{base}/hqdefault.jpg"]
+        if (v.get("article") or {}).get("image") == "plan":  # la couverture YouTube montre quelqu'un d'autre
+            images = images[:1]
         webpage["mainEntity"] = {"@id": f"{page_url}#video"}
         graph.append({
             "@type": "VideoObject",
             "@id": f"{page_url}#video",
             "name": v["title"],
             "description": v["summary"],
-            "thumbnailUrl": [v["image"], f"{base}/hqdefault.jpg"],
+            "thumbnailUrl": images,
             "uploadDate": v["published"],
             "embedUrl": f"https://www.youtube.com/embed/{v['id']}",
             "url": page_url,
@@ -753,7 +760,7 @@ def jsonld(page):
                 "@id": f"{page_url}#article",
                 "headline": v["title"][:110],
                 "description": v["summary"],
-                "image": [v["image"], f"{base}/hqdefault.jpg"],
+                "image": images,
                 "datePublished": v["published"],
                 "dateModified": modified,
                 "author": {"@id": org_id},
