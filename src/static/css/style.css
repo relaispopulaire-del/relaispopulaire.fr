@@ -1220,6 +1220,8 @@ a.card:hover .card__cta .icon { transform: translateX(4px); }
 .follow--share { background: linear-gradient(160deg, rgba(47, 163, 70, 0.14), rgba(47, 163, 70, 0.02)), var(--bg-2); }
 @media (max-width: 560px) {
   .follow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .follow-grid > li:last-child:nth-child(odd) { grid-column: 1 / -1; } /* la dernière carte, seule sur sa ligne, prend toute la largeur */
+  .follow-grid > li:last-child:nth-child(odd) .follow { min-height: 0; }
   .follow { min-height: 176px; padding: 20px 16px 18px; }
   .follow__name { font-size: 1.4rem; }
   .follow__handle { font-size: 0.84rem; overflow-wrap: anywhere; }
