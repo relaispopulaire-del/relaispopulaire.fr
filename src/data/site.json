@@ -17,10 +17,10 @@
     "videos": 1600
   },
   "audience": [
-    {"name": "TikTok", "followers": 70300, "views": 3000000},
-    {"name": "Instagram", "followers": 41400, "views": 4800000},
-    {"name": "Facebook", "followers": 34000},
-    {"name": "YouTube", "followers": 9078, "views": 311000}
+    {"name": "TikTok", "followers": 72000, "views": 3000000},
+    {"name": "Instagram", "followers": 43600, "views": 4800000},
+    {"name": "Facebook", "followers": 47000},
+    {"name": "YouTube", "followers": 9630, "views": 311000}
   ],
   "socials": [
     {"name": "TikTok", "handle": "@relaispopulaire", "url": "https://www.tiktok.com/@relaispopulaire", "cta": "Suivre"},
@@ -51,5 +51,5 @@
   },
   "goatcounter": "relaispopulaire",
   "indexnow_key": "b2410e3a0b36cdc970608c28356eb414",
-  "updated": "2026-12-24"
+  "updated": "2027-01-01"
 }
