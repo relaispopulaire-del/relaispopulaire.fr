@@ -1065,6 +1065,7 @@ ul, ol { margin: 0; padding: 0; }
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+.stat__num--approx { letter-spacing: -0.02em; } /* « ≈ 40 M » : sans cela, le 4 et le 0 se touchent */
 .stat__label { display: block; margin-top: 12px; color: var(--text-2); max-width: 30ch; }
 .stat__split {
   display: flex;

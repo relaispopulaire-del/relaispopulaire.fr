@@ -449,7 +449,9 @@ def compact(n):
 
 AUD = site["audience"]
 FOLLOWERS_TOTAL = sum(p["followers"] for p in AUD if p.get("followers"))
-VIEWS_TOTAL = sum(p["views"] for p in AUD if p.get("views"))
+# Vues : le total par an est une estimation (site.json → "stats", "views_year") ;
+# les vues par réseau sont mesurées, chacune avec sa période ("views_period").
+VIEWS_YEAR = site["stats"]["views_year"]
 
 # Réseaux : liens « suivre » (seulement ceux dont l'adresse est connue)
 SOCIAL_URL = {s["name"]: s["url"] for s in site["socials"] if s.get("url")}
@@ -472,14 +474,13 @@ def join_fr(names):
 STATS = {
     "followers_total": FOLLOWERS_TOTAL,
     "followers_floor": FOLLOWERS_TOTAL // 1000 * 1000,
-    "views_total": VIEWS_TOTAL,
-    "views_m": round(VIEWS_TOTAL / 1_000_000, 1),
+    "views_year_m": f"{VIEWS_YEAR / 1_000_000:g}",
+    "views_year_label": compact(VIEWS_YEAR),
     "followers_label": f"{FOLLOWERS_TOTAL // 1000 * 1000:,}".replace(",", " "),
-    "views_label": f"{VIEWS_TOTAL / 1_000_000:.1f}".replace(".", ","),
     "followers": [{"name": p["name"], "value": compact(p["followers"]), "url": SOCIAL_URL.get(p["name"])}
                   for p in sorted(AUD, key=lambda p: -p.get("followers", 0)) if p.get("followers")],
-    "views": [{"name": p["name"], "value": compact(p["views"]), "url": SOCIAL_URL.get(p["name"])}
-              for p in sorted(AUD, key=lambda p: -p.get("views", 0)) if p.get("views")],
+    "views": [{"name": p["name"], "value": compact(p["views"]), "period": p.get("views_period", ""),
+               "url": SOCIAL_URL.get(p["name"])} for p in AUD if p.get("views")],
     "networks_label": join_fr([s["name"] for s in site["socials"]]),
     "follow_label": join_fr([s["name"] for s in FOLLOW]),
 }

@@ -56,7 +56,7 @@
     </div>
     <ul class="hero__stats" data-intro>
       <li><strong>{{ stats.followers_label }}+</strong>abonnés</li>
-      <li><strong>{{ stats.views_label }}&#8239;M</strong>de vues</li>
+      <li><strong>≈&#8239;{{ stats.views_year_label }}</strong>de vues par an</li>
       <li><strong lang="gcf">Sé ta nou</strong></li>
     </ul>
   </div>
@@ -157,10 +157,10 @@
         </ul>
       </li>
       <li class="stat" data-reveal>
-        <span class="stat__num" data-count="{{ stats.views_m }}" data-decimals="1" data-suffix="&#8239;M">{{ stats.views_label }}&#8239;M</span>
-        <span class="stat__label">de vues sur Instagram, TikTok et YouTube.</span>
-        <ul class="stat__split" aria-label="Vues par réseau">
-          {% for n in stats.views %}<li>{% if n.url %}<a href="{{ n.url }}" target="_blank" rel="noopener">{{ n.name }} <strong>{{ n.value }}</strong></a>{% else %}<span>{{ n.name }} <strong>{{ n.value }}</strong></span>{% endif %}</li>{% endfor %}
+        <span class="stat__num stat__num--approx" data-count="{{ stats.views_year_m }}" data-prefix="≈&#8239;" data-suffix="&#8239;M">≈&#8239;{{ stats.views_year_label }}</span>
+        <span class="stat__label">de vues par an sur {{ stats.networks_label }} (estimation).</span>
+        <ul class="stat__split" aria-label="Vues mesurées par réseau">
+          {% for n in stats.views %}<li>{% if n.url %}<a href="{{ n.url }}" target="_blank" rel="noopener">{{ n.name }} <strong>{{ n.value }}</strong>{% if n.period %} {{ n.period }}{% endif %}</a>{% else %}<span>{{ n.name }} <strong>{{ n.value }}</strong>{% if n.period %} {{ n.period }}{% endif %}</span>{% endif %}</li>{% endfor %}
         </ul>
       </li>
       <li class="stat" data-reveal>

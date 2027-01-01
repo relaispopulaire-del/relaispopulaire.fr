@@ -38,7 +38,9 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
 
 ## Modifier quelque chose
 
-- Les chiffres (abonnés, vues) : `src/data/site.json`, rubrique `audience`.
+- Les chiffres (abonnés, vues) : `src/data/site.json`, rubrique `audience`. Les vues par réseau
+  (`views`) sont des chiffres mesurés ; `views_period` dit sur quelle durée. Le total de vues par an
+  est une estimation, affichée comme telle : rubrique `stats`, `views_year`.
 - Le numéro WhatsApp (boutons des pages Contact et Collaborer, pied de page, envoi du formulaire) :
   `src/data/site.json`, `whatsapp` (format international sans « + » : `596696…`) et
   `whatsapp_label` (le numéro tel qu’il s’affiche). Sans `whatsapp`, les boutons disparaissent.

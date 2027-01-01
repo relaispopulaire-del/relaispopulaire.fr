@@ -14,13 +14,14 @@
   "uploads_playlist": "UUMcIAi8NNDUErAK-3-4K8kA",
   "rpm_live": "https://rpm-live.tail727a72.ts.net",
   "stats": {
-    "videos": 1600
+    "videos": 1600,
+    "views_year": 40000000
   },
   "audience": [
-    {"name": "TikTok", "followers": 72000, "views": 3000000},
-    {"name": "Instagram", "followers": 43600, "views": 4800000},
+    {"name": "TikTok", "followers": 72000, "views": 16600000, "views_period": "en un an"},
+    {"name": "Instagram", "followers": 43600, "views": 1700000, "views_period": "en 30 jours"},
     {"name": "Facebook", "followers": 47000},
-    {"name": "YouTube", "followers": 9630, "views": 311000}
+    {"name": "YouTube", "followers": 9630, "views": 4991095, "views_period": "depuis 2024"}
   ],
   "socials": [
     {"name": "TikTok", "handle": "@relaispopulaire", "url": "https://www.tiktok.com/@relaispopulaire", "cta": "Suivre"},
