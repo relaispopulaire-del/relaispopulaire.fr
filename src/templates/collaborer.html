@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from 'partials/macros.html' import icon, vcard, cta_band %}
+{% from 'partials/macros.html' import icon, vcard, cta_band, offer_rows %}
 {% block content %}
 
 <section class="page-hero">
@@ -30,6 +30,21 @@
     </ul>
   </div>
 </section>
+
+{% if offers_visible %}
+<section class="section section--tight" id="offres" aria-labelledby="offres-title">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="kicker">Nos offres</p>
+        <h2 class="section-title" id="offres-title">Cinq façons de vous faire connaître.</h2>
+      </div>
+      <a class="link-arrow" href="offres/">Voir les offres {{ icon('arrow') }}</a>
+    </div>
+    {{ offer_rows(offers) }}
+  </div>
+</section>
+{% endif %}
 
 <section class="section section--tight" aria-labelledby="pourqui-title">
   <div class="container">

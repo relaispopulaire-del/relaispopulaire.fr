@@ -1,0 +1,413 @@
+{
+  "_aide": "Textes des pages d'offres (/offres/…). Aucun prix ici : ce fichier est public. Les prix sont dans l'envoi automatique des propositions, sur le compte Google de Relais Populaire. visible : false = pages en ligne mais cachées (absentes du menu, du plan du site et de Google) ; true = ouvertes au public. devis, envoi : adresse de l'envoi automatique (Google Apps Script, …/exec) ; null = la demande de devis part par WhatsApp ou par e-mail. videos : pour chaque vidéo de la bande, son titre, ses images (oar1, oar2, oar3 = trois plans, oardefault = sa couverture), son lien Instagram (instagram) et ses vues (vues). recit : les scènes de l'ouverture animée. dessin : le petit dessin de la liste des offres. Dans les textes, {abonnes} est remplacé tout seul. Mode d'emploi : README, « Les pages d'offres ».",
+  "visible": false,
+  "devis": {"envoi": null},
+  "videos": {
+    "JDKMpN58m28": {"titre": "La Presqu’îlienne, restaurant à Saint-Joseph", "images": ["oar2", "oar1"]},
+    "SkYYoDy5how": {"titre": "Naturo Burger, au Robert", "images": ["oar2", "oar1"]},
+    "HKP7180tyHM": {"titre": "Custom Inov, marquage textile", "images": ["oar2"]},
+    "AoQxtFsMBWo": {"titre": "Le marché de Noël des Jeunes Agriculteurs", "images": ["oar2", "oar3", "oar1"]},
+    "wgPfDG4qQ_U": {"titre": "Gérard Lordelot, vannier", "images": ["oar1", "oar3"]},
+    "uNqNWyVqh5k": {"titre": "Les merveilles de Ducassou, au Vauclin", "images": ["oar1", "oar2", "oar3"]},
+    "unwVhGSpPLI": {"titre": "La SAFIE, au Lamentin", "images": ["oar2", "oar1"]},
+    "Vwu-MmL3OgE": {"titre": "Les grillades de Manrina", "images": ["oar1", "oar2"]},
+    "GATzIRG6JaU": {"titre": "Samdi, on mange où ?", "images": ["oar2", "oar1"]},
+    "jDk1YuxvUzY": {"titre": "Un producteur du marché Manrina", "images": ["oardefault", "oar1"], "vues": 82800},
+    "Rz_M24952nM": {"titre": "L’ambiance du marché Manrina", "images": ["oar1", "oar3", "oar2"]},
+    "d3ZQL_PNHEs": {"titre": "La navette vers le marché Manrina", "images": ["oar1"]},
+    "XsfM8NoQ_Os": {"titre": "L’anniversaire de Manrina", "images": ["oar1", "oar2"]},
+    "DwVHulP6ogo": {"titre": "Notre stagiaire, sur le terrain", "images": ["oar1", "oar3"]},
+    "3CqcMVc-QH8": {"titre": "Nwel matinik", "images": ["oar1", "oar3", "oar2"]},
+    "E-Kr7l2KW-I": {"titre": "Ludivine au marché", "images": ["oar2", "oar3", "oar1"]},
+    "up0TO7Fk4LM": {"titre": "L’association Simplement beau et bon", "images": ["oar3", "oar1"]},
+    "Rl10t1eemM0": {"titre": "La brocante agricole de l’A2PAEM", "images": ["oar2", "oar3"]},
+    "uG3FjYG2hZA": {"titre": "Chanté Nwel à Schœlcher", "images": ["oar3", "oar1"]},
+    "tFOTGJdJiH4": {"titre": "Kantik des mornes, à Fort-de-France", "images": ["oar3", "oar1"]},
+    "KklL9TNjlBU": {"titre": "Le bissap de Manman Aniz, à Manrina", "images": ["oar1", "oar2"]},
+    "TnXnywku4DY": {"titre": "Une créatrice au marché Manrina", "images": ["oar3", "oar2"]},
+    "0W0E0ZFrqaE": {"titre": "La gestion des déchets, avec l’Espace Sud", "images": ["oar3", "oar2"]},
+    "QEIlrahzFUQ": {"titre": "L’Espace Sud répond sur la collecte des déchets", "images": ["oar2"]},
+    "1rzJzIHl91w": {"titre": "Le curcuma de Martinique, à Manrina", "images": ["oar3", "oar2"]},
+    "mgML5jDReOo": {"titre": "Un samedi au marché Manrina", "images": ["oar1", "oar2", "oar3"]},
+    "_fcdEYBtxsE": {"titre": "À goûter au marché Manrina", "images": ["oar3", "oar2"]}
+  },
+  "offres": [
+    {
+      "slug": "video-promotionnelle",
+      "dessin": "boutique",
+      "nom": "Vidéo promotionnelle",
+      "titre": "Faites découvrir votre activité.",
+      "seo_titre": "Vidéo promotionnelle en Martinique — Relais Populaire",
+      "seo_description": "On filme votre activité en Martinique et on publie la vidéo sur nos comptes Instagram et Facebook. Tournage, montage et diffusion compris. Devis par e-mail.",
+      "bande": ["JDKMpN58m28", "AoQxtFsMBWo", "HKP7180tyHM", "SkYYoDy5how", "wgPfDG4qQ_U", "unwVhGSpPLI", "uNqNWyVqh5k", "GATzIRG6JaU", "Vwu-MmL3OgE"],
+      "details": [
+        {
+          "titre": "Ce que vous recevez",
+          "points": [
+            ["Le tournage", "Une demi-journée chez vous, avec une présentatrice. Le déplacement est compris partout en Martinique ; en dehors de l’île, il fait l’objet d’un devis à part."],
+            ["La vidéo", "Verticale, 3 minutes maximum, avec votre adresse et votre téléphone à l’écran."],
+            ["La diffusion", "Sur nos comptes Instagram et Facebook, puis sur TikTok et YouTube."],
+            ["Un bilan", "30 jours après : les vues, la durée de visionnage et le public touché."],
+            ["En option, sur devis", "Une version longue pour YouTube, des extraits courts, de la publicité ciblée, des images par drone."]
+          ]
+        },
+        {
+          "titre": "Comment ça se passe",
+          "etapes": [
+            "On s’appelle : votre activité, votre message, la date.",
+            "Vous versez l’acompte, et on signe le contrat.",
+            "On vient filmer.",
+            "Vous recevez la vidéo avec notre logo en filigrane, et vous demandez vos corrections.",
+            "Vous réglez le solde. Vous recevez le fichier sans filigrane, et on publie."
+          ]
+        },
+        {
+          "titre": "Le paiement",
+          "points": [
+            ["Le prix", "Touchez « Demander un devis » : notre proposition vous arrive par e-mail."],
+            ["En deux fois", "La moitié pour réserver la date, l’autre moitié quand vous validez la vidéo."],
+            ["La règle", "Le fichier sans filigrane et la publication viennent une fois le solde payé."]
+          ]
+        },
+        {
+          "titre": "Corrections, report, annulation",
+          "points": [
+            ["Corrections", "Un aller-retour est compris. Au-delà, elles sont facturées au temps passé, avec votre accord."],
+            ["Changer de date", "Sans frais, si vous prévenez 48 heures avant."],
+            ["Si vous annulez", "L’acompte reste acquis : il couvre la préparation et la date bloquée pour vous."],
+            ["Si nous annulons", "L’acompte vous est rendu en entier."],
+            ["Si nous avons un empêchement", "On vous propose une autre date dans les 15 jours. Au-delà, vous choisissez : une nouvelle date, ou le remboursement de ce qui n’a pas été livré."]
+          ]
+        },
+        {
+          "titre": "Vos droits sur la vidéo",
+          "points": [
+            ["Vos réseaux et votre site", "Vous la diffusez partout, sans limite de durée."],
+            ["Télévision, affichage, revente", "Avec un accord écrit. Les rushs restent chez nous."],
+            ["Les personnes filmées", "Chaque personne reconnaissable signe une autorisation. On vous fournit le modèle."],
+            ["« Collaboration commerciale »", "La loi impose cette mention quand une vidéo est payée. Elle reste lisible pendant toute la vidéo."]
+          ]
+        },
+        {
+          "titre": "Pour qui, et pour combien de vues ?",
+          "points": [
+            ["Pour qui", "Un commerce, un restaurant, un artisan, une entreprise, une association ou un événement, partout en Martinique."],
+            ["Les vues", "On ne promet pas de chiffre : personne ne peut le garantir. Un repère : au 1er janvier 2027, la vidéo de La Presqu’îlienne a fait 15 700 vues sur YouTube."],
+            ["Notre rédaction", "Elle reste indépendante : cette offre ne donne droit ni à un reportage, ni à un avis."]
+          ]
+        }
+      ],
+      "recit": [
+        ["boutique", "On vient filmer chez vous"],
+        ["telephone", "On monte votre vidéo"],
+        ["foule", "On la montre à nos abonnés"]
+      ],
+      "bande_titre": "Des activités déjà filmées"
+    },
+    {
+      "slug": "accompagnement",
+      "dessin": "camera",
+      "nom": "Accompagnement 3 mois",
+      "titre": "Nous réalisons toutes vos vidéos.",
+      "seo_titre": "Accompagnement vidéo sur 3 mois en Martinique — Relais Populaire",
+      "seo_description": "Nous réalisons toutes vos vidéos en Martinique pendant 3 mois : tournage, montage et diffusion sur tous nos réseaux. Devis par e-mail.",
+      "bande": ["jDk1YuxvUzY", "KklL9TNjlBU", "TnXnywku4DY", "0W0E0ZFrqaE", "1rzJzIHl91w", "mgML5jDReOo", "Rz_M24952nM", "QEIlrahzFUQ", "_fcdEYBtxsE", "XsfM8NoQ_Os"],
+      "details": [
+        {
+          "titre": "Ce que vous recevez",
+          "points": [
+            ["Les vidéos", "12 vidéos verticales, une par semaine, 3 minutes maximum."],
+            ["La diffusion", "Sur tous nos réseaux : Instagram, Facebook, TikTok et YouTube. Vous recevez aussi les fichiers, pour vos propres comptes."],
+            ["Les photos", "Un carrousel de 10 photos par mois, sur vos produits ou vos services."],
+            ["Les tournages", "Un par mois, une journée au maximum, en Martinique."],
+            ["Le suivi", "Un point par mois, 1 h 30 : vos chiffres, et le choix des formats du mois suivant."],
+            ["La méthode", "On vous montre comment faire, avec une séance pratique sur l’intelligence artificielle au montage."],
+            ["En option, sur devis", "Une correction ou un tournage en plus."],
+            ["Pas compris", "La publication sur vos propres comptes (vous publiez vous-même, la première fois avec nous), la publicité payante, la réponse aux commentaires et aux messages, la création de vos comptes."]
+          ]
+        },
+        {
+          "titre": "Comment ça se passe",
+          "etapes": [
+            "On s’appelle, puis vous signez le devis. La première échéance bloque votre place.",
+            "On prépare avec vous les vidéos du mois. La date du tournage est confirmée au moins 7 jours avant.",
+            "On tourne, une fois par mois.",
+            "Chaque semaine, vous recevez une vidéo avec notre logo en filigrane. Une fois la vidéo validée et vos échéances à jour, on la publie et vous recevez le fichier propre.",
+            "Chaque mois, on lit vos chiffres : on garde ce qui marche, on change le reste."
+          ]
+        },
+        {
+          "titre": "Le paiement",
+          "points": [
+            ["Le prix", "Touchez « Demander un devis » : notre proposition vous arrive par e-mail."],
+            ["Un prix de lancement", "Il est réservé aux 3 premiers clients. En échange : un témoignage sincère, et votre accord pour publier vos chiffres."],
+            ["En 3 ou 4 fois", "En 3 fois, au début de chaque mois. Ou en 4 fois : à la signature, au début des mois 2 et 3, puis avant la dernière vidéo. Une échéance en retard met la production en pause."]
+          ]
+        },
+        {
+          "titre": "Corrections, report, arrêt",
+          "points": [
+            ["Corrections", "Un aller-retour est compris par vidéo ; les suivants sont facturés au temps passé. Une personne de chez vous valide, dans les 3 jours ouvrés."],
+            ["Une réponse en retard", "La publication est décalée, mais l’accompagnement se termine bien au bout de 3 mois."],
+            ["Changer de date", "Sans frais, si vous prévenez 48 heures avant. Passé ce délai, un nouveau tournage se fait sur devis."],
+            ["Arrêter avant la fin", "Non, l’engagement porte sur les 3 mois."],
+            ["Si nous avons un empêchement", "On vous propose une autre date dans les 15 jours, et l’accompagnement est prolongé d’autant. Au-delà, vous choisissez : une nouvelle date, ou le remboursement de ce qui n’a pas été livré."]
+          ]
+        },
+        {
+          "titre": "Vos droits et votre part",
+          "points": [
+            ["Vos réseaux et votre site", "Vous diffusez les vidéos et les photos partout, publicités comprises, sans limite de durée."],
+            ["Télévision, affichage, revente", "Avec un accord écrit. On garde les rushs 6 mois après la fin."],
+            ["« Collaboration commerciale »", "La loi impose cette mention quand une vidéo est payée. Elle reste lisible pendant toute la vidéo."],
+            ["Ce que vous fournissez", "L’accès au lieu, aux produits et aux personnes le jour du tournage, l’autorisation écrite des personnes reconnaissables (on vous donne le modèle) et l’accès à vos statistiques pour le bilan du mois."]
+          ]
+        },
+        {
+          "titre": "Pour qui, et avec quels résultats ?",
+          "points": [
+            ["Pour qui", "Une entreprise, un commerce, un artisan ou une association qui a déjà ses comptes et veut publier régulièrement. 3 clients au maximum en même temps."],
+            ["Les résultats", "On s’engage sur les vidéos, les délais et la méthode. Les vues, les abonnés et les ventes ne sont pas garantis."]
+          ]
+        }
+      ],
+      "recit": [
+        ["camera", "Tournage"],
+        ["montage", "Montage"],
+        ["reseaux", "Diffusion sur tous nos réseaux"]
+      ],
+      "bande_titre": "Nos vidéos pour Manrina et l’Espace Sud",
+      "resultats": [
+        ["Manrina", "718 000 vues"],
+        ["Espace Sud", "167 000 vues"]
+      ],
+      "resultats_note": "Vues cumulées de nos campagnes."
+    },
+    {
+      "slug": "formation",
+      "dessin": "courbe",
+      "nom": "Formation",
+      "titre": "Devenez un pro des réseaux sociaux.",
+      "seo_titre": "Formation vidéo et réseaux sociaux en Martinique — Relais Populaire",
+      "seo_description": "Apprenez à filmer, monter et publier vos vidéos avec votre téléphone : un mois de formation individuelle en Martinique, programme complet. Devis par e-mail.",
+      "bande": ["DwVHulP6ogo", "SkYYoDy5how", "HKP7180tyHM", "AoQxtFsMBWo", "GATzIRG6JaU", "JDKMpN58m28", "unwVhGSpPLI", "3CqcMVc-QH8"],
+      "details": [
+        {
+          "titre": "Ce que vous recevez",
+          "points": [
+            ["Deux demi-journées chez vous", "3 h 30 chacune, avec votre téléphone, vos produits et votre lieu."],
+            ["Deux appels d’une heure", "Pour lire vos résultats et répondre à vos questions."],
+            ["Votre première vidéo", "Tournée avec votre téléphone, montée avec nous, publiée par vous."],
+            ["Notre retour d’expérience", "Ce qui a marché sur nos comptes, et ce qui n’a pas marché."],
+            ["En option", "La création de vos comptes professionnels : environ 2 heures, avant la première semaine."],
+            ["Pas compris", "La création de vos contenus par notre équipe, le budget de publicité (vous le payez à la plateforme) et le suivi après le mois de formation."]
+          ]
+        },
+        {
+          "titre": "Un mois, semaine par semaine",
+          "etapes": [
+            "Chez vous, 3 h 30 : on trouve votre message, on tourne votre première vidéo avec votre téléphone et on la monte ensemble. Vous la publiez avant l’appel.",
+            "Par téléphone, 1 heure : comment la vidéo a été reçue, ce qu’il faut ajuster, comment lire les commentaires et les statistiques.",
+            "Chez vous, 3 h 30 : l’intelligence artificielle, l’habillage, l’animation, le carrousel et la publicité.",
+            "Par téléphone, 1 heure : le bilan. Vous continuez seul, ou vous passez à l’accompagnement."
+          ]
+        },
+        {
+          "titre": "Le programme : produire une vidéo",
+          "points": [
+            ["Un message clair", "Une seule idée par vidéo. Par quoi commencer, par quoi terminer, quelles infos pratiques rappeler."],
+            ["Les premières secondes", "Annoncer le sujet tout de suite, pour que la personne reste."],
+            ["Le téléphone et les accessoires", "Les réglages, le cadrage, la stabilité, et les accessoires qui servent vraiment."],
+            ["La lumière", "Bien placer la personne, éviter le contre-jour."],
+            ["Le son", "Un micro proche de la bouche, un endroit calme, un essai avant de tourner."],
+            ["Le transfert", "Passer les images vers le logiciel de montage sans perdre en qualité."],
+            ["Le montage", "Avec Edits, l’application gratuite d’Instagram : couper, assembler, ajouter le texte et la musique."],
+            ["L’intelligence artificielle", "Sous-titres automatiques, nettoyage du son, animations plus rapides. Vous gardez le dernier mot."],
+            ["L’habillage", "Le même logo, les mêmes couleurs, les mêmes titres d’une vidéo à l’autre."],
+            ["L’animation", "Changer de plan, incruster des images, faire apparaître les mots importants."],
+            ["Le carrousel de photos", "Montrer vos produits ou vos services en plusieurs images."]
+          ]
+        },
+        {
+          "titre": "Le programme : publier et se faire voir",
+          "points": [
+            ["L’heure de publication", "Partir d’un repère, puis lire la bonne heure dans vos propres statistiques."],
+            ["La miniature", "L’image qui donne envie d’ouvrir la vidéo."],
+            ["La description", "Les mots que vos clients cherchent, l’adresse, le téléphone, les horaires."],
+            ["Les commentaires", "Les lire, les comprendre, répondre, supprimer ceux qui dépassent les limites."],
+            ["Les statistiques", "À quel moment les gens décrochent, et qui la vidéo a touché."],
+            ["La publicité", "Sponsoriser une vidéo qui marche déjà, avec un petit budget."]
+          ]
+        },
+        {
+          "titre": "En option : créer vos comptes",
+          "points": [
+            ["Jusqu’à 3 comptes professionnels", "Sur les plateformes utiles à votre activité, à votre nom."],
+            ["Le nom, la photo et la bio", "Ce que vous faites, pour qui, et dans quelle commune."],
+            ["Les liens", "Celui qui mène à la commande, à la réservation ou à WhatsApp."],
+            ["L’organisation du profil", "Un visiteur comprend votre activité en quelques secondes."],
+            ["La sécurité", "Des mots de passe solides et une double authentification."]
+          ]
+        },
+        {
+          "titre": "Le paiement",
+          "points": [
+            ["Le prix", "Touchez « Demander un devis » : notre proposition vous arrive par e-mail."],
+            ["En deux fois", "La moitié pour réserver les dates, l’autre moitié au premier rendez-vous."],
+            ["CPF, OPCO", "Cette formation ne peut pas être financée par un CPF ou un OPCO : elle se paie directement."],
+            ["Après la formation", "Si vous passez à l’accompagnement dans les 30 jours après votre bilan, vous avez une réduction. Elle ne se cumule pas avec le prix de lancement."]
+          ]
+        },
+        {
+          "titre": "Report et annulation",
+          "points": [
+            ["Déplacer un rendez-vous", "Sans frais, si vous prévenez 48 heures avant."],
+            ["Si vous annulez", "L’acompte reste acquis : il couvre la préparation et les dates bloquées pour vous."],
+            ["Si nous annulons", "L’acompte vous est rendu en entier."],
+            ["Si nous avons un empêchement", "On vous propose une autre date dans les 15 jours. Au-delà, vous choisissez : une nouvelle date, ou le remboursement de ce qui n’a pas été livré."]
+          ]
+        },
+        {
+          "titre": "Pour qui, et avec quels résultats ?",
+          "points": [
+            ["Pour qui", "Un commerçant, un artisan, une entreprise ou une association qui veut faire ses vidéos sans dépendre de quelqu’un. Aucune connaissance n’est demandée."],
+            ["Qui vous forme", "Notre équipe : plus de 3 000 montages réalisés, {abonnes} abonnés, et l’intelligence artificielle au quotidien."],
+            ["En individuel", "Chaque séance part de vos produits, de votre lieu et de vos clients. La formation est réservée à une seule structure."],
+            ["Le matériel", "Votre téléphone suffit. On vous dit quels accessoires valent la peine, et lesquels ne servent à rien."],
+            ["Les résultats", "On s’engage sur la méthode et le temps passé avec vous. Les vues, les abonnés et les ventes ne sont pas garantis."]
+          ]
+        }
+      ],
+      "recit": [
+        ["cadrage", "Les secrets d’un bon tournage"],
+        ["courbe", "Comment diffuser sur les réseaux"],
+        ["compteur", "Gagnez en visibilité, comme nous"]
+      ],
+      "bande_titre": "Ce que nous savons faire"
+    },
+    {
+      "slug": "strategie-reseau",
+      "dessin": "annee",
+      "nom": "Stratégie et réseau",
+      "titre": "Restez visible toute l’année.",
+      "seo_titre": "Stratégie de communication en Martinique — Relais Populaire",
+      "seo_description": "Un plan de communication, un suivi chaque mois et des mises en relation en Martinique, sur un an. Devis par e-mail.",
+      "bande": ["unwVhGSpPLI", "up0TO7Fk4LM", "d3ZQL_PNHEs", "Rl10t1eemM0", "uG3FjYG2hZA", "XsfM8NoQ_Os", "tFOTGJdJiH4"],
+      "details": [
+        {
+          "titre": "Ce que vous recevez",
+          "points": [
+            ["Un diagnostic et un plan", "Où vous en êtes, à qui parler, quoi dire et où. Remis le premier mois."],
+            ["4 calendriers de publication", "Un par trimestre : quoi publier, et quand."],
+            ["12 points de suivi", "Un par mois, 1 h 30, sur place ou en visio. L’un d’eux comprend une séance pratique sur l’intelligence artificielle au montage."],
+            ["4 bilans chiffrés", "Un par trimestre, pour garder ce qui marche."],
+            ["4 mises en relation au minimum", "Une par trimestre, avec un partenaire, un sponsor ou une structure de notre réseau. La suite dépend de vous deux : aucune collaboration n’est garantie."],
+            ["En option", "4 vidéos et 1 carrousel par mois, comme dans l’accompagnement."],
+            ["Pas compris", "La gestion quotidienne de vos comptes et la réponse aux messages, la publicité payante, les relations avec la presse."]
+          ]
+        },
+        {
+          "titre": "Comment ça se passe",
+          "etapes": [
+            "On s’appelle : votre structure, et ce qui bloque. On vous dit si cette offre vous convient, ou si une autre suffit.",
+            "Le premier mois, on fait le diagnostic et on vous remet votre plan.",
+            "Chaque mois, un point de suivi.",
+            "Chaque trimestre, un nouveau calendrier, un bilan chiffré et une mise en relation.",
+            "Au bout d’un an, le bilan. Rien ne se renouvelle tout seul."
+          ]
+        },
+        {
+          "titre": "Le paiement",
+          "points": [
+            ["Le prix", "Touchez « Demander un devis » : notre proposition vous arrive par e-mail."],
+            ["Chaque mois", "Sur facture, au début de chaque mois, pendant 12 mois."],
+            ["Un retard", "Une échéance en retard met le suivi en pause."]
+          ]
+        },
+        {
+          "titre": "Arrêter avant un an",
+          "points": [
+            ["Quand", "À la fin du 6e ou du 9e mois, avec un mois de préavis écrit."],
+            ["Ce qui reste à vous", "Le plan et les calendriers déjà remis."]
+          ]
+        },
+        {
+          "titre": "Pour qui, et avec quels résultats ?",
+          "points": [
+            ["Pour qui", "Une entreprise, une association, une mairie ou une institution qui fait beaucoup de choses et que trop peu de gens connaissent."],
+            ["Vos comptes", "Vous en restez propriétaire. On n’y accède que si vous le décidez, et tout accès est rendu à la fin."],
+            ["Les résultats", "On s’engage sur le plan, le suivi et les mises en relation. Les vues, les abonnés et les ventes ne sont pas garantis."],
+            ["Notre rédaction", "Elle choisit ses sujets seule : aucune offre ne donne droit à un reportage ou à une interview."]
+          ]
+        }
+      ],
+      "recit": [
+        ["annee", "Un plan de communication"],
+        ["suite", "Un suivi chaque mois"],
+        ["suite", "Des contacts en Martinique"]
+      ],
+      "bande_titre": "Des structures déjà filmées"
+    },
+    {
+      "slug": "saoufe",
+      "dessin": "carte",
+      "nom": "SAOUFÈ, l’émission",
+      "etiquette": "Devenez sponsor de SAOUFÈ",
+      "titre": "Parcourez la Martinique avec nous.",
+      "seo_titre": "SAOUFÈ : la tournée des 34 communes de Martinique — Relais Populaire",
+      "seo_description": "Parcourez la Martinique avec nous : 34 communes, et un épisode à chaque étape. Devenez sponsor et faites-vous connaître tout au long du chemin. Devis par e-mail.",
+      "bande": ["E-Kr7l2KW-I", "uNqNWyVqh5k", "wgPfDG4qQ_U", "3CqcMVc-QH8", "Rz_M24952nM", "uG3FjYG2hZA", "jDk1YuxvUzY", "AoQxtFsMBWo"],
+      "details": [
+        {
+          "titre": "L’émission",
+          "points": [
+            ["La tournée", "34 communes, avec Ludivine. À chaque étape, un artisan, une association ou un ancien raconte sa commune."],
+            ["Votre annonce", "Après les 5 premières secondes, Ludivine vous présente sur place : « Cette vidéo est rendue possible grâce à… »"],
+            ["La diffusion", "L’épisode sort sur les comptes de Relais Populaire, avec la mention « Collaboration commerciale » : la loi l’impose quand une vidéo est soutenue par un sponsor."],
+            ["En option, sur devis", "Une journée entière dans la commune avec la mairie : agriculteurs, marins-pêcheurs, artisans, associations."]
+          ]
+        },
+        {
+          "titre": "Comment ça se passe",
+          "etapes": [
+            "On s’appelle, et vous choisissez une commune.",
+            "Vous versez l’acompte.",
+            "On vous envoie la liste des sponsors : chacun sait qui participe, avant le tournage.",
+            "Ludivine tourne l’épisode, avec votre annonce.",
+            "Vous réglez le solde, et l’épisode sort."
+          ]
+        },
+        {
+          "titre": "Le paiement",
+          "points": [
+            ["Le prix", "Touchez « Demander un devis » : notre proposition vous arrive par e-mail."],
+            ["En deux fois", "La moitié pour réserver, l’autre moitié avant la mise en ligne."]
+          ]
+        },
+        {
+          "titre": "Annulation",
+          "points": [
+            ["Si vous annulez", "L’acompte reste acquis : il couvre la préparation de l’épisode."],
+            ["Si nous annulons", "L’acompte vous est rendu en entier."],
+            ["Si nous avons un empêchement", "On vous propose une autre date. Si elle ne vous convient pas, on vous rembourse."]
+          ]
+        },
+        {
+          "titre": "Pour qui, et qui choisit ?",
+          "points": [
+            ["Pour qui", "Une mairie, une association, une entreprise ou un artisan qui veut soutenir sa commune."],
+            ["La personne filmée", "Notre équipe la choisit. Vous pouvez proposer un nom : dites-nous qui représente le mieux votre commune."],
+            ["Votre activité", "Vous en parlez dans l’annonce du début. L’épisode, lui, parle de la commune et de la personne rencontrée."],
+            ["Les vues", "On ne promet pas de chiffre. L’épisode sort sur des comptes suivis par plus de {abonnes} abonnés cumulés."]
+          ]
+        }
+      ],
+      "recit": [
+        ["carte", ""],
+        ["suite", "Participez à la mise en valeur de notre territoire"],
+        ["suite", "Faites-vous connaître tout au long du chemin"]
+      ],
+      "bande_titre": "Nos rencontres en Martinique"
+    }
+  ]
+}

@@ -164,7 +164,7 @@
         </ul>
       </li>
       <li class="stat" data-reveal>
-        <span class="stat__num" data-count="{{ site.stats.videos }}" data-suffix="+">1&#8239;700+</span>
+        <span class="stat__num" data-count="{{ site.stats.videos }}" data-suffix="+">2&#8239;000+</span>
         <span class="stat__label">vidéos publiées&#8239;: actu en formats courts, reportages, interviews et enquêtes.</span>
       </li>
     </ul>
@@ -235,7 +235,8 @@
       <h2 class="section-title" id="collab-title">Pourquoi pas nous&#8239;?</h2>
       <p class="lead">Associations, entreprises, artistes, institutions&#8239;: on met notre regard documentaire et nos moyens de production au service de vos projets.</p>
       <div class="actions">
-        <a class="btn btn--primary" href="collaborer.html">Découvrir nos services</a>
+        {% if offers_visible %}<a class="btn btn--primary" href="offres/">Voir nos offres</a>
+        <a class="btn btn--ghost" href="collaborer.html">Découvrir nos services</a>{% else %}<a class="btn btn--primary" href="collaborer.html">Découvrir nos services</a>{% endif %}
         <a class="btn btn--ghost" href="contact.html?objet=partenariat">Parlons-en</a>
       </div>
     </div>

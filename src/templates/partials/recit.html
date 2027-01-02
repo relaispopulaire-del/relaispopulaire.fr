@@ -1,0 +1,128 @@
+{# L'ouverture animée d'une page d'offre (offres.json, « recit »). Les scènes se suivent une fois, puis la
+   dernière reste à l'écran. La boule verte du logo joue tous les rôles : elle arrive chez le client, devient
+   l'objectif de la caméra, la vidéo, la pointe de la courbe, le voyageur sur la carte… Scène « suite » :
+   l'image continue, seul un texte s'ajoute. Mouvement : main.js, section 13. #}
+{% macro recit(o) %}
+{% set ns = namespace(noms=[]) %}
+{% for s, _t in o.recit %}{% set ns.noms = ns.noms + [s] %}{% endfor %}
+{% set courbe = 'courbe' in ns.noms %}
+{% set carte = 'carte' in ns.noms %}
+<div class="op-story" data-story="{{ ns.noms|join(' ') }}">
+  <div class="stage" data-scene="{{ ns.noms|reject('equalto', 'suite')|list|last }}">
+    <svg viewBox="0 0 360 {{ 236 if carte else 200 }}" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="boule" cx=".68" cy=".32" r=".8"><stop offset="0" stop-color="#4cc463"/><stop offset=".45" stop-color="#1f8134"/><stop offset="1" stop-color="#0a3f1d"/></radialGradient>
+        {% if courbe %}<linearGradient id="sous-courbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa346" stop-opacity=".34"/><stop offset="1" stop-color="#2fa346" stop-opacity="0"/></linearGradient>{% endif %}
+      </defs>
+      {% if 'camera' in ns.noms %}
+      <g data-sc="camera">
+        <path class="draw" pathLength="1" d="M108 46h32l13-20h54l13 20h32a24 24 0 0 1 24 24v84a24 24 0 0 1-24 24H108a24 24 0 0 1-24-24V70a24 24 0 0 1 24-24Z"/>
+        <circle class="draw" pathLength="1" cx="180" cy="112" r="46"/>
+        <circle class="rec" cx="250" cy="72" r="6"/>
+      </g>
+      {% endif %}
+      {% if 'montage' in ns.noms %}
+      <g data-sc="montage">
+        <g class="clips">
+          <rect x="30" y="58" width="92" height="32" rx="9"/><rect class="is-light" x="128" y="58" width="58" height="32" rx="9"/><rect x="192" y="58" width="138" height="32" rx="9"/>
+          <rect class="is-green" x="30" y="98" width="52" height="32" rx="9"/><rect x="88" y="98" width="124" height="32" rx="9"/><rect class="is-light" x="218" y="98" width="112" height="32" rx="9"/>
+          <rect x="30" y="138" width="150" height="32" rx="9"/><rect class="is-green" x="186" y="138" width="70" height="32" rx="9"/><rect x="262" y="138" width="68" height="32" rx="9"/>
+        </g>
+        <path class="head" d="M0 34V182"/>
+      </g>
+      {% endif %}
+      {% if 'reseaux' in ns.noms %}
+      <g data-sc="reseaux">
+        {% for nom in ['Instagram', 'Facebook', 'TikTok', 'YouTube'] %}{% set y = 32 + 45 * loop.index0 %}
+        <path class="ray" d="M62 138C138 138 128 {{ y }} 214 {{ y }}"/>
+        {% endfor %}
+        {% for nom in ['Instagram', 'Facebook', 'TikTok', 'YouTube'] %}{% set y = 32 + 45 * loop.index0 %}
+        <g class="net"><path class="ray is-sent" pathLength="1" d="M62 138C138 138 128 {{ y }} 214 {{ y }}"/><rect x="214" y="{{ y - 18 }}" width="132" height="36" rx="18"/><text x="280" y="{{ y + 5.5 }}">{{ nom }}</text></g>
+        {% endfor %}
+        <text class="count__n count__n--mid" x="8" y="52" data-compteur="{{ stats.followers_floor }}">{{ stats.followers_label }}</text><text class="count__t" x="10" y="77">abonnés</text>
+      </g>
+      {% endif %}
+      {% if courbe %}
+      <g data-sc="courbe">
+        <path class="axis" d="M30 186H330"/>
+        <path class="area" d="M34 176C104 172 142 150 186 116S262 50 322 30V186H34Z"/>
+        <path class="trace" pathLength="1" data-trace="courbe" d="M34 176C104 172 142 150 186 116S262 50 322 30"/>
+        <g class="count"><text class="count__n" x="32" y="62" data-compteur="{{ stats.followers_floor }}">{{ stats.followers_label }}</text><text class="count__t" x="34" y="88">abonnés</text></g>
+      </g>
+      {% endif %}
+      {% if 'cadrage' in ns.noms %}
+      <g data-sc="cadrage">
+        <path class="draw" pathLength="1" d="M92 42h30l10-16h44l10 16h82a24 24 0 0 1 24 24v94a24 24 0 0 1-24 24H92a24 24 0 0 1-24-24V66a24 24 0 0 1 24-24Z"/>
+        <rect class="draw" pathLength="1" x="88" y="62" width="150" height="102" rx="8"/>
+        <circle class="draw" pathLength="1" cx="265" cy="112" r="11"/>
+        <path class="thirds" d="M138 66v94M188 66v94M92 96h142M92 130h142"/>
+        <circle class="rec" cx="101" cy="75" r="4.5"/>
+      </g>
+      {% endif %}
+      {% if 'boutique' in ns.noms %}
+      <g data-sc="boutique">
+        <path class="draw" pathLength="1" d="M112 46H248L268 84a14.7 14.7 0 0 1-29.3 0 14.7 14.7 0 0 1-29.3 0 14.7 14.7 0 0 1-29.4 0 14.7 14.7 0 0 1-29.3 0 14.7 14.7 0 0 1-29.3 0 14.7 14.7 0 0 1-29.4 0Z"/>
+        <path class="draw" pathLength="1" d="M106 102V184H254V102"/>
+        <path class="draw" pathLength="1" d="M124 118h56v36h-56z"/><path class="draw" pathLength="1" d="M202 184V118h34v66"/>
+        <path class="draw is-thin" pathLength="1" d="M62 184H298"/>
+      </g>
+      {% endif %}
+      {% if 'telephone' in ns.noms %}
+      <g data-sc="telephone">
+        <rect class="draw" pathLength="1" x="126" y="4" width="108" height="192" rx="24"/>
+        <path class="ui" d="M168 18h24"/>
+        <circle class="ui-dot" cx="216" cy="118" r="5"/><circle class="ui-dot" cx="216" cy="136" r="5"/><circle class="ui-dot" cx="216" cy="154" r="5"/>
+        <path class="ui" d="M142 150h40M142 161h26"/><path class="ui" d="M142 178H218"/><path class="ui-progress" pathLength="1" d="M142 178H218"/>
+      </g>
+      {% endif %}
+      {% if 'foule' in ns.noms %}
+      <g data-sc="foule">
+        {% for x, y in crowd(stats.followers_floor // 1000, 262, 100, 94) %}<circle class="fan" cx="{{ x }}" cy="{{ y }}" r="2.7"/>{% endfor %}
+        <text class="count__n count__n--mid" x="8" y="60" data-compteur="{{ stats.followers_floor }}">{{ stats.followers_label }}</text><text class="count__t" x="10" y="85">abonnés</text>
+      </g>
+      {% endif %}
+      {% if 'annee' in ns.noms %}
+      <g data-sc="annee">
+        <circle class="ring" cx="256" cy="100" r="86"/>
+        <path class="trace" pathLength="1" data-trace="annee" d="M256 14A86 86 0 1 1 255.99 14"/>
+        {% for x, y in around(12, 256, 100, 64) %}<text class="month" x="{{ x }}" y="{{ y + 5.5 }}">{{ 'JFMAMJJASOND'[loop.index0] }}</text>{% endfor %}
+        {% for x, y in [(276, 78), (276, 122), (236, 122), (236, 78)] %}<g class="contact"><circle cx="{{ x }}" cy="{{ y - 7 }}" r="5.6"/><path d="M{{ x - 10.5 }} {{ y + 12 }}a10.5 10.5 0 0 1 21 0Z"/></g>{% endfor %}
+        <text class="count__n count__n--big" x="12" y="98" data-mois>12</text><text class="count__t" x="18" y="126">mois</text>
+      </g>
+      {% endif %}
+      {% if carte %}
+      <g data-sc="carte">
+        {% include 'partials/martinique.html' %}
+        <text class="count__n count__n--big" x="16" y="88" data-communes>34</text><text class="count__t" x="20" y="116" data-unite>communes</text>
+      </g>
+      {% endif %}
+      <g class="stage__orb"><circle r="10" fill="url(#boule)"/>{% if 'telephone' in ns.noms or 'reseaux' in ns.noms %}<path class="play-mark" d="M-2.7 -4.4v8.8l7.4 -4.4Z"/>{% endif %}</g>
+    </svg>
+  </div>
+  <ul class="op-beats{% if o.recit|map(attribute=1)|map('length')|max > 36 %} op-beats--long{% endif %}">
+    {% for _s, t in o.recit %}{% if t %}<li data-beat="{{ loop.index0 }}">{{ t }}</li>{% endif %}{% endfor %}
+  </ul>
+</div>
+{% endmacro %}
+
+{# Le dessin de chaque offre, en petit (liste des offres, « Nos autres offres ») #}
+{% macro dessin(nom) -%}
+<svg class="mini" viewBox="0 0 64 48" aria-hidden="true" focusable="false">
+  {% if nom == 'boutique' %}
+  <path class="mini__draw" pathLength="1" d="M15 9H49L54 20a5.25 5.25 0 0 1-10.5 0 5.25 5.25 0 0 1-10.5 0 5.25 5.25 0 0 1-10.5 0 5.25 5.25 0 0 1-10.5 0Z"/><path class="mini__draw" pathLength="1" d="M16 29V43H50V29"/>
+  <circle class="mini__ball" cx="33" cy="36" r="5.6"/>
+  {% elif nom == 'camera' %}
+  <path class="mini__draw" pathLength="1" d="M14 12h8l3.6-5.5h12.8L42 12h8a5.5 5.5 0 0 1 5.5 5.5v19A5.5 5.5 0 0 1 50 42H14a5.5 5.5 0 0 1-5.5-5.5v-19A5.5 5.5 0 0 1 14 12Z"/><circle class="mini__draw" pathLength="1" cx="32" cy="26.5" r="10"/>
+  <circle class="mini__ball" cx="32" cy="26.5" r="5.6"/>
+  {% elif nom == 'courbe' %}
+  <path class="mini__base" d="M9 43H55"/><path class="mini__draw is-green" pathLength="1" d="M10 38C24 37 30 31 36 25S45 13 53 9"/>
+  <circle class="mini__ball" cx="53" cy="9" r="5.6"/>
+  {% elif nom == 'annee' %}
+  {% for x, y in around(12, 32, 24, 18) %}<circle class="mini__dot" cx="{{ x }}" cy="{{ y }}" r="2.3"/>{% endfor %}
+  <circle class="mini__ball" cx="32" cy="6" r="5.6"/>
+  {% elif nom == 'carte' %}
+  <path class="mini__draw" pathLength="1" d="M13.2 6.9L15.2 3.1L18.9 1.6L22.2 1.9L28.7 5.7L31 6.1L37 13.7L38.9 13.7L39.2 15.9L41.2 16.8L42.1 18.4L39.2 21.1L40.3 22.4L41.7 21.3L44 21.7L43.5 25.1L45 25.8L45.7 28L47.2 28.4L48.7 30.9L50.6 38.5L49.5 42.4L46.6 46.2L44.9 46.2L43.7 44.3L44.8 39.9L42.9 41.3L41.2 39.8L34.2 39.7L31.8 38.5L28.6 41L26.5 39.5L24.9 35.6L25.9 33.6L29.2 31.3L32.3 33.1L34 31.5L32.7 30.7L31.5 26.8L29.8 27.9L25.7 27.4L20.2 22.8L17.2 17.5L17.8 13.9L14.3 10.3Z"/>
+  <circle class="mini__ball" cx="30" cy="18.5" r="5.6"/>
+  {% endif %}
+</svg>
+{%- endmacro %}

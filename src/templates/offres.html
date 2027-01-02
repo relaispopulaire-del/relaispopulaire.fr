@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import icon, reel, offer_rows, motion_link with context %}
+{% block content %}
+{# Toutes les offres (src/data/offres.json). Même principe que chaque page : les dessins apparaissent l'un
+   après l'autre, deux boutons (devis, appel), puis les vidéos qui défilent. #}
+{% set sujet = '' %}
+{% set sujet_slug = '' %}
+{% from 'partials/demandes.html' import boutons with context %}
+
+<section class="op-hero op-hero--list">
+  <div class="container op-narrow">
+    <h1 class="op-words"><span>Nos</span> <span>offres</span></h1>
+    {{ offer_rows(offers) }}
+    {{ boutons('') }}
+    {{ motion_link() }}
+  </div>
+</section>
+
+<section class="op-section op-section--reel" aria-labelledby="videos-title">
+  <div class="container"><h2 class="op-small" id="videos-title">Ils nous ont ouvert leurs portes</h2></div>
+  {{ reel(offers_reel) }}
+  <div class="container">
+    <p class="op-insta"><a class="link-arrow" href="https://www.instagram.com/relaispopulaire/reels/" target="_blank" rel="noopener">Voir nos vidéos sur Instagram {{ icon('arrow-up') }}</a></p>
+    {% if not offers_visible %}<p class="draft-note">Page en préparation, pas encore ouverte au public.</p>{% endif %}
+  </div>
+</section>
+
+{% include 'partials/appel.html' %}
+{% include 'partials/devis.html' %}
+{% endblock %}

@@ -35,6 +35,8 @@ FORMATS = {
     "v": (9 / 16, (240, 360, 480, 720), 360, ("oar2", "oardefault", *COVER), ("img", "srcset")),
     "c": (9 / 16, (240, 360), 240, ("oardefault", *COVER), ("cover", "cover_srcset")),
     "h": (16 / 9, (320, 480, 720, 1000, 1280), 720, COVER, ("img", "srcset")),
+    # Bande des pages d'offres : chaque image est choisie dans src/data/offres.json (« videos »)
+    "o": (9 / 16, (240, 360, 480, 720), 360, ("oar2", "oardefault", *COVER), ("img", "srcset")),
 }
 SHARE = (1280, 720)  # image de partage : même format que la grande miniature de YouTube
 MISSING = object()  # YouTube répond que l'image n'existe pas (404), à distinguer d'une panne
@@ -68,8 +70,12 @@ def crop(im, ratio):
 
 def make(job):
     """Prépare les vignettes d'une vidéo → adresses à utiliser, MISSING si la vidéo n'est plus sur YouTube."""
-    video_id, kind = job
+    video_id, kind, first = job
     ratio, widths, default, names, (src_key, srcset_key) = FORMATS[kind]
+    label = kind
+    if first:  # image demandée en priorité ; son nom entre dans celui du fichier
+        names = (first, *(n for n in names if n != first))
+        label = f"{kind}-{first}-"
     for name in names:
         im = fetch(video_id, name)
         if im is None:
@@ -83,8 +89,8 @@ def make(job):
             sizes.append(im.width)
         for w in sizes:
             small = im.resize((w, round(w / ratio)), Image.LANCZOS)
-            small.save(OUT / f"{video_id}-{kind}{w}.webp", "WEBP", quality=QUALITY, method=6)
-        url = f"/vignettes/{video_id}-{kind}"
+            small.save(OUT / f"{video_id}-{label}{w}.webp", "WEBP", quality=QUALITY, method=6)
+        url = f"/vignettes/{video_id}-{label}"
         src = min(sizes, key=lambda w: abs(w - default))
         return {src_key: f"{url}{src}.webp", srcset_key: ", ".join(f"{url}{w}.webp {w}w" for w in sizes)}
     return MISSING  # même la plus petite image a disparu : vidéo supprimée ou passée en privé
@@ -110,24 +116,28 @@ def share(video_id):
     return f"/vignettes/{video_id}-partage.jpg"
 
 
-def prepare(vertical, horizontal):
+def prepare(vertical, horizontal, examples=()):
     """Vignettes de toutes les vidéos données (identifiants YouTube des Shorts, puis des vidéos longues).
+    examples : plans montrés sur les pages d'offres, sous la forme (identifiant, nom de l'image voulue).
 
     Renvoie ({identifiant: champs pour les gabarits}, {identifiants des vidéos retirées de YouTube}).
+    Pour ces plans, la clé est le couple (identifiant, nom de l'image).
     """
     if os.environ.get("RPM_VIGNETTES") == "off":
         return {}, set()
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
-    jobs = [(i, k) for i in dict.fromkeys(vertical) for k in "vc"] + [(i, "h") for i in dict.fromkeys(horizontal)]
+    jobs = ([(i, k, None) for i in dict.fromkeys(vertical) for k in "vc"]
+            + [(i, "h", None) for i in dict.fromkeys(horizontal)]
+            + [(i, "o", image) for i, image in dict.fromkeys(examples)])
     start = time.time()
     with ThreadPoolExecutor(8) as pool:
-        results = list(zip((i for i, _ in jobs), pool.map(make, jobs)))
+        results = list(zip((j[0] for j in jobs), pool.map(make, jobs)))
     ready = {}
-    for i, r in results:
+    for (i, _, image), (_, r) in zip(jobs, results):
         if isinstance(r, dict):
-            ready.setdefault(i, {}).update(r)
+            ready.setdefault((i, image) if image else i, {}).update(r)
     gone = {i for i, r in results if r is MISSING}
     failed = {i for i, r in results if r is None}
     if len(gone) > max(3, len(jobs) // 10):  # trop pour être vrai : YouTube nous répond mal, on ne retire rien

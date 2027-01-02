@@ -91,3 +91,44 @@
   </li>
 </ul>
 {%- endmacro %}
+
+{# ---------- Pages d'offres : la bande de vidéos qui défile ----------
+   Chaque vidéo montre ses plans à tour de rôle, et ses vues comme sur Instagram.
+   Toucher une vidéo l'ouvre sur Instagram ; tant que son lien manque, dans le lecteur du site. #}
+{% macro reel(clips) -%}
+<div class="marquee op-reel" role="group" aria-label="Nos vidéos">
+  <ul class="marquee__track">
+    {% for copy in [false, true] %}{% for c in clips %}
+    <li{% if copy %} aria-hidden="true" data-dup{% endif %}>
+      <a class="clip clip--{{ c.plans|length }}" href="{{ c.url }}"{% if c.instagram %} target="_blank" rel="noopener"{% else %} data-yt="{{ c.id }}" data-short="1" data-title="{{ c.titre }}"{% endif %}{% if copy %} tabindex="-1"{% endif %}>
+        {% for p in c.plans %}<img src="{{ p.img }}"{% if loop.first and p.srcset %} srcset="{{ p.srcset }}" sizes="(max-width: 700px) 180px, 240px"{% endif %} alt="" width="360" height="640" loading="lazy" decoding="async">{% endfor %}
+        <span class="clip__views">{{ icon('play') }}{{ c.vues }}</span>
+        <span class="visually-hidden">{% if c.vues %} vues. {% endif %}Regarder{% if c.instagram %} sur Instagram{% endif %}&#8239;: {{ c.titre }}</span>
+      </a>
+    </li>
+    {% endfor %}{% endfor %}
+  </ul>
+</div>
+{%- endmacro %}
+
+{# ---------- Pages d'offres : voir l'animation (bouton affiché quand le mouvement est coupé) ---------- #}
+{% macro motion_link() -%}
+<button class="op-play" type="button" data-motion-toggle>{{ icon('play') }}Voir l’animation</button>
+{%- endmacro %}
+
+{# ---------- Pages d'offres : la liste des offres (dessins : partials/recit.html) ---------- #}
+{% macro offer_rows(list) -%}
+{% from 'partials/recit.html' import dessin with context %}
+<ul class="op-list">
+  {% for o in list %}
+  <li>
+    <a href="{{ o.url }}">
+      {{ dessin(o.dessin) }}
+      <span class="op-list__name">{{ o.nom }}</span>
+      <span class="op-list__text">{{ o.titre }}</span>
+      {{ icon('arrow') }}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{%- endmacro %}

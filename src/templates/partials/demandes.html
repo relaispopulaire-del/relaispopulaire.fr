@@ -1,0 +1,9 @@
+{# Pages d'offres : les deux demandes possibles. Chaque bouton ouvre sa fiche (devis.html, appel.html).
+   Sans JavaScript, il ouvre WhatsApp ou la messagerie avec le message prêt. #}
+{% from 'partials/macros.html' import icon %}
+{% macro boutons(nom) %}
+{% set de = 'pour l’offre « ' ~ nom ~ ' »' if nom else 'pour une de vos offres' %}
+{% set du = 'de l’offre « ' ~ nom ~ ' »' if nom else 'de vos offres' %}
+<a class="btn btn--green op-cta" href="{{ wa_contact('Bonjour Relais Populaire, je voudrais recevoir un devis ' ~ de ~ '. Mon adresse e-mail : ') if whatsapp else 'mailto:' ~ site.email }}" data-devis>{{ icon('mail') }}Demander un devis</a>
+<a class="btn btn--ghost op-cta" href="{{ wa_contact('Bonjour Relais Populaire, je voudrais réserver un appel au sujet ' ~ du ~ '.') if whatsapp else 'mailto:' ~ site.email }}" data-appel>{{ icon('phone') }}Réserver un appel</a>
+{% endmacro %}

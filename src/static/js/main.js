@@ -26,6 +26,7 @@
   function applyMotion(on) {
     doc.setAttribute('data-motion', on ? 'on' : 'off');
     motionButtons.forEach(function (btn) {
+      if (!btn.hasAttribute('aria-label')) return; // bouton avec son propre texte (pages d'offres)
       var label = on ? 'Mettre les animations en pause' : 'Relancer les animations';
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
@@ -574,7 +575,271 @@
   }
 
   /* ------------------------------------------------------------------
-     12. Compteur de visites (GoatCounter) : sans cookie, un envoi par page ouverte.
+     12. Pages d'offres : « Demander un devis » et « Réserver un appel » ouvrent chacun une petite fiche.
+         Appel : comme le formulaire de contact, la fiche prépare WhatsApp ou un e-mail.
+         Devis : l'adresse part vers l'envoi automatique (data-envoi), qui répond avec la proposition de
+         prix ; tant qu'il n'est pas branché, la demande part par WhatsApp ou par e-mail.
+         Lien de campagne : /offres/formation?campaign=linkedin. L'origine suit d'une offre
+         à l'autre dans l'adresse et s'ajoute au message reçu (aucun cookie).
+         Liens directs : /offres/formation#devis et /offres/formation#appel.
+     ------------------------------------------------------------------ */
+  var campaign = new URLSearchParams(window.location.search).get('campaign') || '';
+  if (!/^[\w-]{2,40}$/.test(campaign)) campaign = '';
+  if (campaign) {
+    $$('a[href^="/offres/"]').forEach(function (a) { a.search = '?campaign=' + campaign; });
+  }
+  // Une étape franchie (fiche ouverte, demande envoyée) : comptée comme une visite, sans rien d'autre
+  var step = function (name, form, choice) {
+    var offre = choice || form.getAttribute('data-slug') || 'offres';
+    document.dispatchEvent(new CustomEvent('rpm-etape', { detail: { name: name + '/' + offre, title: name.replace('-', ' ') + ' : ' + offre } }));
+  };
+  ['appel', 'devis'].forEach(function (name) {
+    var box = document.getElementById(name);
+    if (!box || typeof box.showModal !== 'function') return;
+    var open = function () {
+      $$('dialog[open]').forEach(function (other) { other.close(); });
+      box.showModal();
+      step(name + '-ouvert', $('form', box));
+    };
+    $$('[data-' + name + ']').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); open(); });
+    });
+    $$('[data-close]', box).forEach(function (b) { b.addEventListener('click', function () { box.close(); }); });
+    box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    if (window.location.hash === '#' + name) window.setTimeout(open, 0);
+  });
+  // Ouvre WhatsApp ou la messagerie, avec le message prêt à partir
+  var handOver = function (form, e, subject, lines) {
+    var text = lines.join('\n');
+    var via = (e.submitter && e.submitter.getAttribute('data-send')) || (form.getAttribute('data-wa-form') ? 'whatsapp' : 'mail');
+    if (via === 'whatsapp') {
+      window.location.href = 'https://wa.me/' + form.getAttribute('data-wa-form') + '?text=' + encodeURIComponent(text);
+      return;
+    }
+    window.location.href = 'mailto:' + form.getAttribute('data-mail-form') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+    $('[data-form-note]', form).hidden = false;
+  };
+  var reader = function (form) {
+    var d = new FormData(form);
+    return function (name) { return (d.get(name) || '').toString().trim(); };
+  };
+
+  var callForm = $('[data-appel-form]');
+  if (callForm) {
+    callForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var value = reader(callForm);
+      var offre = callForm.getAttribute('data-offre');
+      var lines = [
+        'Bonjour Relais Populaire, je voudrais réserver un appel au sujet de ' + (offre ? 'l’offre « ' + offre + ' »' : 'vos offres') + '.',
+        '', 'Nom : ' + value('nom'), 'Téléphone : ' + value('tel')
+      ];
+      if (value('moment')) lines.push('M’appeler : ' + value('moment'));
+      if (value('besoin')) lines.push('Besoin : ' + value('besoin'));
+      if (campaign) lines.push('Vu via : ' + campaign);
+      step('appel-envoye', callForm);
+      handOver(callForm, e, 'Réserver un appel' + (offre ? ' : ' + offre : ''), lines);
+    });
+  }
+
+  var quoteForm = $('[data-devis-form]');
+  if (quoteForm) {
+    var quoteBox = quoteForm.parentNode;
+    var quoteUrl = quoteForm.getAttribute('data-envoi');
+    var quoteOk = $('[data-devis-ok]', quoteBox);
+    quoteForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var value = reader(quoteForm);
+      var picked = $('[name="offre"]:checked', quoteForm);
+      var offre = quoteForm.getAttribute('data-offre') || (picked ? picked.getAttribute('data-nom') : '');
+      var slug = quoteForm.getAttribute('data-slug') || value('offre');
+      var email = value('email');
+      if (!quoteUrl) {
+        step('devis-envoye', quoteForm, slug);
+        handOver(quoteForm, e, 'Demande de devis : ' + offre, [
+          'Bonjour Relais Populaire, je voudrais recevoir votre proposition de prix pour l’offre « ' + offre + ' ».',
+          '', 'Mon adresse e-mail : ' + email
+        ].concat(campaign ? ['Vu via : ' + campaign] : []));
+        return;
+      }
+      var button = $('[data-envoyer]', quoteForm);
+      var label = button.textContent;
+      var failed = $('[data-echec]', quoteForm);
+      var already = $('[data-deja]', quoteForm);
+      var stop = window.AbortController ? new AbortController() : null;
+      var timer = window.setTimeout(function () { if (stop) stop.abort(); }, 30000);
+      failed.hidden = already.hidden = true;
+      button.disabled = true;
+      button.textContent = 'Envoi en cours…';
+      window.fetch(quoteUrl, {
+        method: 'POST',
+        signal: stop ? stop.signal : undefined,
+        body: new URLSearchParams({ email: email, offre: slug, via: campaign, site: value('site') })
+      }).then(function (answer) { return answer.json(); }).then(function (answer) {
+        if (answer.raison === 'deja') { already.hidden = false; return; }
+        if (!answer.ok) throw new Error(answer.raison || 'refus');
+        $('[data-devis-mail]', quoteOk).textContent = email;
+        quoteForm.hidden = true;
+        quoteOk.hidden = false;
+        quoteOk.focus();
+        step('devis-envoye', quoteForm, slug);
+      }).catch(function () { failed.hidden = false; }).then(function () {
+        window.clearTimeout(timer);
+        button.disabled = false;
+        button.textContent = label;
+      });
+    });
+    // Rouverte après un envoi, la fiche repart du début
+    quoteBox.addEventListener('close', function () {
+      if (!quoteOk || quoteOk.hidden) return;
+      quoteOk.hidden = true;
+      quoteForm.hidden = false;
+      quoteForm.reset();
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     13. Pages d'offres : l'ouverture animée (gabarit : partials/recit.html).
+         Les scènes se suivent une fois, chacune avec son mot ; la dernière reste.
+         Mouvement coupé (réglage du téléphone, bouton pause) : les mêmes scènes, en simple fondu.
+     ------------------------------------------------------------------ */
+  var story = $('[data-story]');
+  if (story) {
+    var stage = $('.stage', story);
+    var orb = $('.stage__orb', stage);
+    var beats = $$('[data-beat]', story);
+    var scenes = story.getAttribute('data-story').split(' ');
+    var counter = $('[data-compteur]', stage);
+    var followers = counter ? parseInt(counter.getAttribute('data-compteur'), 10) : 0;
+    var BEAT = 1500; // durée d'une scène
+    var timers = [];
+    var frameId = 0;
+    var later = function (ms, fn) { timers.push(window.setTimeout(fn, ms)); };
+    var showCount = function (part) {
+      // Espace insécable simple : la police du site n'a pas l'espace fine
+      counter.textContent = String(Math.round(followers * part / 1000) * 1000).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+    };
+    // Rejoue fn(0 → 1) pendant ms, avec un départ et une arrivée en douceur
+    var run = function (ms, fn) {
+      var start = 0;
+      var step = function (now) {
+        start = start || now;
+        var t = Math.min(1, (now - start) / ms);
+        fn(t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+        if (t < 1) frameId = window.requestAnimationFrame(step);
+      };
+      frameId = window.requestAnimationFrame(step);
+    };
+    // La boule se pose au départ d'un tracé (land ms), puis le suit
+    var follow = function (name, land, ms, onStep) {
+      var path = $('[data-trace="' + name + '"]', stage);
+      var length = path.getTotalLength();
+      var step = function (part) {
+        var point = path.getPointAtLength(length * part);
+        orb.style.setProperty('--x', point.x + 'px');
+        orb.style.setProperty('--y', point.y + 'px');
+        path.style.strokeDashoffset = 1 - part;
+        if (onStep) onStep(part);
+        if (part === 1) stage.classList.remove('is-tracing');
+      };
+      stage.classList.add('is-tracing');
+      orb.style.transition = 'transform ' + land + 'ms ease-in-out';
+      step(0);
+      later(land, function () {
+        orb.style.transition = 'none';
+        run(ms, step);
+      });
+    };
+    // Un voyage qui dure tout le récit, pendant que les textes s'ajoutent
+    var tour = function (name, onStep) { follow(name, 550, scenes.length * BEAT - 800, onStep); };
+    // Allume les n premiers éléments
+    var light = function (items, n) {
+      items.forEach(function (item, i) { item.classList.toggle('is-on', i < n); });
+    };
+    // Les éléments s'allument pendant que le nombre d'abonnés monte
+    var spread = function (items, wait, ms) {
+      showCount(0);
+      light(items, 0);
+      stage.classList.add('is-tracing');
+      later(wait, function () {
+        run(ms, function (part) {
+          light(items, Math.round(part * items.length));
+          showCount(part);
+          if (part === 1) stage.classList.remove('is-tracing');
+        });
+      });
+    };
+    var enter = {
+      montage: function () { later(380, function () { stage.classList.add('is-rolling'); }); },
+      courbe: function () {
+        var counts = scenes.indexOf('compteur') < 0;
+        follow('courbe', 350, 1000, counts ? showCount : null);
+      },
+      compteur: function () { run(1100, showCount); },
+      // Le bon cadrage : la boule quitte le centre pour un point fort de l'image
+      cadrage: function () { later(620, function () { stage.classList.add('is-framed'); }); },
+      // Un point pour mille abonnés, du centre vers le bord
+      foule: function () { spread($$('.fan', stage), 300, 1500); },
+      // La vidéo part sur un réseau, puis sur le suivant
+      reseaux: function () { spread($$('.net', stage), 420, 1500); },
+      // Un tour d'année : les douze mois, et un contact de plus à chaque trimestre
+      annee: function () {
+        var label = $('[data-mois]', stage);
+        tour('annee', function (part) {
+          var month = Math.min(12, Math.floor(part * 12 + 0.02) + 1);
+          light($$('.month', stage), month);
+          light($$('.contact', stage), Math.floor(part * 4 + 0.02));
+          label.textContent = month;
+        });
+      },
+      // Le tour de la Martinique : chaque commune s'allume au passage de la boule
+      carte: function () {
+        var towns = $$('.town', stage);
+        var label = $('[data-communes]', stage);
+        var unit = $('[data-unite]', stage);
+        tour('carte', function (part) {
+          var reached = towns.filter(function (town) { return parseFloat(town.getAttribute('data-at')) <= part + 0.001; }).length;
+          light(towns, reached);
+          label.textContent = reached;
+          unit.textContent = reached > 1 ? 'communes' : 'commune';
+        });
+      }
+    };
+    // Arrête le mouvement en cours sur son image finale
+    var settle = function () {
+      window.cancelAnimationFrame(frameId);
+      orb.removeAttribute('style');
+      stage.classList.remove('is-tracing');
+      $$('[data-trace]', stage).forEach(function (path) { path.removeAttribute('style'); });
+    };
+    var play = function () {
+      var full = motionOn();
+      timers.forEach(window.clearTimeout);
+      timers = [];
+      settle();
+      story.classList.remove('is-live');
+      stage.classList.remove('is-rolling', 'is-framed');
+      stage.removeAttribute('data-scene');
+      if (counter) showCount(1);
+      beats.forEach(function (beat) { beat.classList.remove('is-on'); });
+      void stage.getBoundingClientRect(); // la scène vide est posée avant de rallumer les transitions
+      story.classList.add('is-live');
+      scenes.forEach(function (name, i) {
+        later(450 + i * BEAT, function () {
+          beats.forEach(function (beat) { if (beat.getAttribute('data-beat') === String(i)) beat.classList.add('is-on'); });
+          if (name === 'suite') return; // l'image continue, seul le texte s'ajoute
+          settle();
+          stage.setAttribute('data-scene', name);
+          if (full && enter[name]) enter[name]();
+        });
+      });
+    };
+    play();
+    motionButtons.forEach(function (b) { b.addEventListener('click', function () { if (motionOn()) play(); }); });
+  }
+
+  /* ------------------------------------------------------------------
+     14. Compteur de visites (GoatCounter) : sans cookie, un envoi par page ouverte.
          Le bouton de la page Confidentialité le coupe sur l'appareil.
      ------------------------------------------------------------------ */
   var counterUrl = doc.getAttribute('data-compteur');
@@ -583,21 +848,26 @@
     var OPT_OUT = 'skipgc'; // même clé que le script officiel de GoatCounter
     var page = new URL(canonical.href);
     var isRefused = function () { return store.get(OPT_OUT) === 't'; };
+    var send = function (data) {
+      data.s = window.screen.width;
+      data.b = navigator.webdriver ? 153 : 0; // 153 : navigateur piloté par un robot
+      data.rnd = Math.random().toString(36).slice(2, 7);
+      var query = Object.keys(data).map(function (k) { return k + '=' + encodeURIComponent(data[k]); }).join('&');
+      if (navigator.sendBeacon) navigator.sendBeacon(counterUrl + '?' + query);
+    };
     var countVisit = function () {
       var ref = document.referrer;
       try { if (new URL(ref).hostname === page.hostname) ref = ''; } catch (e) { /* arrivée directe */ }
-      var data = {
-        p: page.pathname, t: document.title, r: ref, q: window.location.search,
-        s: window.screen.width, b: navigator.webdriver ? 153 : 0, // 153 : navigateur piloté par un robot
-        rnd: Math.random().toString(36).slice(2, 7)
-      };
-      var query = Object.keys(data).map(function (k) { return k + '=' + encodeURIComponent(data[k]); }).join('&');
-      if (navigator.sendBeacon) navigator.sendBeacon(counterUrl + '?' + query);
+      send({ p: page.pathname, t: document.title, r: ref, q: window.location.search });
     };
     // Seulement sur le vrai site (pas en local ni dans un cadre), et quand la page est vraiment affichée
     if (window.location.hostname === page.hostname && window.top === window.self && !isRefused()) {
       if (document.visibilityState === 'hidden') document.addEventListener('visibilitychange', countVisit, { once: true });
       else countVisit();
+      // Pages d'offres : fiches ouvertes et demandes envoyées (événements, sans nom ni adresse)
+      document.addEventListener('rpm-etape', function (e) {
+        if (!isRefused()) send({ p: e.detail.name, t: e.detail.title, e: true, q: window.location.search });
+      });
     }
     var refuseBtn = $('[data-compteur-refus]');
     var refuseNote = $('[data-compteur-etat]');

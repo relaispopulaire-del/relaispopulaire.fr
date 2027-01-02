@@ -10,6 +10,7 @@ Usage : python3 build.py
 import base64
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -37,6 +38,12 @@ RPM_LIVE = os.environ.get("RPM_LIVE_URL", site.get("rpm_live", "")).strip().rstr
 COUNTER = f"https://{site['goatcounter']}.goatcounter.com" if site.get("goatcounter") else ""
 vdata = json.loads((SRC / "data" / "videos.json").read_text(encoding="utf-8"))
 latest = json.loads((SRC / "data" / "latest.json").read_text(encoding="utf-8"))
+# Pages d'offres (/offres/…) : textes et exemples (aucun prix, le dépôt est public). « visible » : false = pages en ligne mais cachées
+# (ni menu, ni Google, bandeau « en préparation ») ; true = ouvertes au public.
+offers = json.loads((SRC / "data" / "offres.json").read_text(encoding="utf-8"))
+OFFERS_VISIBLE = bool(offers.get("visible"))
+# Envoi automatique des propositions de prix (Google Apps Script, …/exec) ; vide : la demande part par WhatsApp ou e-mail
+QUOTES = os.environ.get("RPM_DEVIS") or (offers.get("devis") or {}).get("envoi") or ""
 
 MQ = timezone(timedelta(hours=-4))  # heure de la Martinique (UTC−4 toute l'année)
 NOW = datetime.now(MQ)
@@ -212,6 +219,7 @@ if PAGES_FOR["shorts"]:
 THUMBS, GONE = vignettes.prepare(
     [s["id"] for n, s in enumerate(latest["shorts"]) if s["id"] in PAGE_OF or n < 30] + [s["id"] for s in vdata["shorts"]],
     [v["id"] for n, v in enumerate(latest["long"]) if v["id"] in PAGE_OF or n < 3] + [v["id"] for v in vdata["videos"]],
+    [(i, image) for i, v in offers["videos"].items() for image in v["images"]],
 )
 # Une vidéo de la sélection supprimée ou passée en privé sur YouTube disparaît du site (et revient avec elle)
 for _key in ("videos", "shorts"):
@@ -486,6 +494,78 @@ STATS = {
 }
 
 
+# ---------------------------------------------------------------- pages d'offres
+def number(n):
+    return f"{n:,}".replace(",", "\u00a0")
+
+
+UNBREAKABLE = [
+    (re.compile(r"(?<=\d) (?=\d{3}(?!\d))"), "\u00a0"),  # 1 500
+    (re.compile(r"(?<=\d) (?=(?:%|h|e|ans?|mois|fois|jours?|heures?|minutes?|vidéos?|vues|abonnés|photos|places|clients)\b|%)"), "\u00a0"),
+    (re.compile(r"(?<=\bh) (?=\d)"), "\u00a0"),  # 1 h 30
+    (re.compile(r"(?<=\bSaint)-(?=[A-Z])"), "\u2011"),  # Saint-Joseph
+    (re.compile(r"(?<=\b[Aa]ller)-(?=retour)|(?<=\b[Dd]emi)-(?=journées?\b)"), "\u2011"),
+    (re.compile(r"(?<=\bL[ea]) (?=(?:Robert|Lamentin|Vauclin|François|Marin|Diamant|Carbet|Lorrain|Prêcheur|Marigot|Morne|Trinité)\b)"), "\u00a0"),
+]
+
+
+def offer_text(value, tokens):
+    """Remplace {abonnes} dans tous les textes d'une offre, et garde les nombres avec leur unité."""
+    if isinstance(value, str):
+        for key, text in tokens.items():
+            value = value.replace("{" + key + "}", text)
+        for pattern, space in UNBREAKABLE:
+            value = pattern.sub(space, value)
+        return value
+    if isinstance(value, list):
+        return [offer_text(v, tokens) for v in value]
+    if isinstance(value, dict):
+        return {k: (v if k in ("slug", "bande") else offer_text(v, tokens)) for k, v in value.items()}
+    return value
+
+
+def short_number(n):
+    """82800 → « 82,8 K », comme les vues affichées par Instagram."""
+    value, unit = (n / 1e6, "M") if n >= 1e6 else (n / 1e3, "K") if n >= 1e3 else (n, "")
+    return (f"{value:.1f}".removesuffix(".0").replace(".", ",") + "\u00a0" + unit).strip()
+
+
+def crowd(n, cx, cy, radius):
+    """n points en tournesol autour de (cx, cy), du centre vers le bord (scène « foule » : un point pour mille abonnés)."""
+    turn = math.pi * (3 - math.sqrt(5))
+    step = radius / math.sqrt(n + 4)
+    return [(round(cx + step * math.sqrt(i + 4) * math.cos(i * turn), 1),
+             round(cy + step * math.sqrt(i + 4) * math.sin(i * turn), 1)) for i in range(n)]
+
+
+def around(n, cx, cy, radius):
+    """n points régulièrement répartis autour de (cx, cy), le premier en haut (scène « annee » : les douze mois)."""
+    return [(round(cx + radius * math.sin(2 * math.pi * i / n), 1),
+             round(cy - radius * math.cos(2 * math.pi * i / n), 1)) for i in range(n)]
+
+
+def offer_clip(vid):
+    """Une vidéo de la bande qui défile : ses plans se suivent. Elle s'ouvre sur Instagram dès que son lien
+    est connu (offres.json, « instagram »), sinon dans le lecteur du site."""
+    clip = offers["videos"][vid]
+    base = f"https://i.ytimg.com/vi/{vid}"
+    plans = [{"img": f"{base}/{image}.jpg", "srcset": "", **THUMBS.get((vid, image), {})} for image in clip["images"]]
+    return {"id": vid, "titre": offer_text(clip["titre"], {}), "plans": plans, "instagram": clip.get("instagram"),
+            "vues": short_number(clip["vues"]) if clip.get("vues") else "",
+            "url": clip.get("instagram") or f"https://www.youtube.com/shorts/{vid}"}
+
+
+OFFERS = []
+for _o in offers["offres"]:
+    OFFERS.append({
+        **offer_text(_o, {"abonnes": STATS["followers_label"]}),
+        "url": f"/offres/{_o['slug']}.html",
+        "bande": [offer_clip(i) for i in _o["bande"] if i not in GONE],
+    })
+# La page « Nos offres » montre les deux premières vidéos de chaque offre
+OFFERS_REEL = list({c["id"]: c for n in range(2) for o in OFFERS for c in o["bande"][n:n + 1]}.values())
+
+
 def fb_share(url):
     from urllib.parse import quote
     return "https://www.facebook.com/sharer/sharer.php?u=" + quote(url, safe="")
@@ -518,6 +598,7 @@ NAV = [
     {"slug": "videos", "href": "videos.html", "label": "Vidéos"},
     {"slug": "le-media", "href": "le-media.html", "label": "Le média"},
     {"slug": "collaborer", "href": "collaborer.html", "label": "Collaborer"},
+    *([{"slug": "offres", "href": "offres/", "label": "Offres"}] if OFFERS_VISIBLE else []),
     {"slug": "contact", "href": "contact.html", "label": "Contact"},
 ]
 
@@ -650,6 +731,23 @@ for _i, _v in enumerate(LIBRARY):
         "og_image_h": _v["image_size"][1], "og_image_alt": _v["photo"],
         "video": _v, "related": related(_i),
     })
+
+
+# Pages d'offres : une page qui les présente toutes, puis une page par offre
+_offer_base = {"root": "/", "nav": "offres" if OFFERS_VISIBLE else "collaborer", "sitemap": OFFERS_VISIBLE,
+               "robots": None if OFFERS_VISIBLE else "noindex, nofollow"}
+OFFER_PAGES = [{
+    **_offer_base, "tpl": "offres.html", "out": "offres/index.html", "slug": "offres", "path": "/offres/",
+    "type": "CollectionPage", "priority": "0.9", "crumbs": [("Nos offres", "/offres/")],
+    "title": "Nos offres : vidéo, formation, stratégie — Relais Populaire",
+    "description": "Vidéo promotionnelle, accompagnement, formation, stratégie, émission SAOUFÈ : cinq offres pour "
+                   "faire connaître votre activité en Martinique. Devis par e-mail.",
+}] + [{
+    **_offer_base, "tpl": "offre.html", "out": o["url"].lstrip("/"), "slug": "offre", "path": o["url"],
+    "priority": "0.9", "crumbs": [("Nos offres", "/offres/"), (o["nom"], o["url"])],
+    "title": o["seo_titre"], "description": o["seo_description"], "offre": o,
+    "autres": [x for x in OFFERS if x is not o],
+} for o in OFFERS]
 
 
 # Services proposés (page Collaborer et accueil) : titre, texte court (accueil), texte complet
@@ -829,6 +927,18 @@ def jsonld(page):
                 ],
             },
         })
+    if page.get("offre"):
+        o = page["offre"]
+        webpage["mainEntity"] = {"@id": f"{page_url}#offre"}
+        graph.append({
+            "@type": "Service",
+            "@id": f"{page_url}#offre",
+            "name": o["nom"],
+            "description": o["seo_description"],
+            "url": page_url,
+            "provider": {"@id": org_id},
+            "areaServed": {"@type": "AdministrativeArea", "name": "Martinique"},
+        })
     data = {"@context": "https://schema.org", "@graph": graph}
     return Markup(json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
 
@@ -853,7 +963,7 @@ def llms_txt():
         "## Pages du site",
         "",
     ]
-    for pg in PAGES:
+    for pg in PAGES + OFFER_PAGES:
         if pg.get("sitemap", True):
             out.append(f"- [{pg['title']}]({url}{pg['path']}) : {pg['description']}")
     if ACTU:
@@ -880,7 +990,7 @@ def sitemap_xml():
     """Plan du site pour Google et Bing. Chaque page de vidéo décrit sa vidéo (balises « video ») ;
     les articles des deux derniers jours sont signalés à Google Actualités (balises « news »)."""
     urls = []
-    for p in PAGES + VIDEO_PAGES:
+    for p in PAGES + OFFER_PAGES + VIDEO_PAGES:
         if not p.get("sitemap", True):
             continue
         v, extra = p.get("video"), ""
@@ -1017,6 +1127,13 @@ def build():
         collab_refs=pick(vdata["collab_refs"]),
         services=SERVICES,
         library=LIBRARY,
+        offers=OFFERS,
+        offers_reel=OFFERS_REEL,
+        crowd=crowd,
+        around=around,
+        offers_visible=OFFERS_VISIBLE,
+        devis_envoi=QUOTES,
+        number=number,
         youtube_thumbs=not THUMBS,
         has_actu=bool(ACTU),
         verification=site.get("verification", {}),
@@ -1032,7 +1149,7 @@ def build():
         logo_stacked_markup=svg_inline("stacked_current.svg", "ls"),
     )
 
-    for page in PAGES + VIDEO_PAGES:
+    for page in PAGES + OFFER_PAGES + VIDEO_PAGES:
         tpl = env.get_template(page["tpl"])
         root = page.get("root", "")
         # Lien vers l'accueil : toujours l'adresse canonique « / », jamais « index.html »
@@ -1080,6 +1197,8 @@ def build():
         htaccess = htaccess.replace("frame-src ", f"frame-src {RPM_LIVE} ", 1).replace("connect-src 'self'", f"connect-src 'self' {RPM_LIVE}", 1)
     if COUNTER:  # autorise l'envoi au compteur de visites, et rien d'autre
         htaccess = htaccess.replace("connect-src 'self'", f"connect-src 'self' {COUNTER}/count", 1)
+    if QUOTES:  # autorise l'envoi des demandes de devis au script Google, qui répond depuis un second domaine
+        htaccess = htaccess.replace("connect-src 'self'", "connect-src 'self' https://script.google.com https://script.googleusercontent.com", 1)
     (DIST / ".htaccess").write_text(htaccess, encoding="utf-8")
 
     # Équivalents pour un hébergement Netlify (ignorés par Apache)
@@ -1106,6 +1225,7 @@ def build():
     )
     print("OK — pages:", ", ".join(p["out"] for p in PAGES), f"+ {len(ACTU)} pages de Shorts, {len(LIBRARY)} de vidéos longues")
     known = {v["id"] for v in ACTU + LIBRARY}
+    print(f"Offres : {len(OFFERS)} pages, {'ouvertes au public' if OFFERS_VISIBLE else 'en ligne mais cachées (offres.json, visible : false)'}")
     print(f"Articles : {sum(1 for v in ACTU + LIBRARY if v['article'])} en ligne sur {len(ARTICLES)} fichiers")
     for vid, art in ARTICLES.items():
         if vid not in known:
