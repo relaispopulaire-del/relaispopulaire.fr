@@ -1,0 +1,7 @@
+{# Pages d'offres : le bouton « Réserver un appel ». Il ouvre la fiche (appel.html).
+   Sans JavaScript, il ouvre WhatsApp ou la messagerie avec le message prêt. #}
+{% from 'partials/macros.html' import icon %}
+{% macro bouton_appel(nom) %}
+{% set du = 'de l’offre « ' ~ nom ~ ' »' if nom else 'de vos offres' %}
+<a class="btn btn--green op-cta" href="{{ wa_contact('Bonjour Relais Populaire, je voudrais réserver un appel au sujet ' ~ du ~ '.') if whatsapp else 'mailto:' ~ site.email }}" data-appel>{{ icon('phone') }}Réserver un appel</a>
+{% endmacro %}

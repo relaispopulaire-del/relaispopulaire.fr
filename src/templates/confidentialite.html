@@ -18,7 +18,7 @@
       <li><a href="#videos">Vidéos YouTube</a></li>
       {% if rpm_live %}<li><a href="#direct">Lecteur du direct</a></li>{% endif %}
       <li><a href="#contact">Messages</a></li>
-      {% if devis_envoi %}<li><a href="#devis">Demandes de devis</a></li>{% endif %}
+      {% if appel_envoi %}<li><a href="#appel">Demandes d’appel</a></li>{% endif %}
       <li><a href="#journaux">Hébergement</a></li>
       <li><a href="#droits">Vos droits</a></li>
     </ul>
@@ -32,7 +32,7 @@
 
       {% if counter %}
       <h2 id="visites">Nombre de visites</h2>
-      <p>Pour savoir combien de personnes lisent nos articles, ce site utilise <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>, un compteur sans cookie. À chaque page ouverte, il reçoit l’adresse et le titre de la page, le site d’où vous venez, le type de navigateur et de système et la largeur de l’écran. Il compte aussi les demandes de devis et d’appel, ouvertes ou envoyées, sans votre nom ni votre adresse.</p>
+      <p>Pour savoir combien de personnes lisent nos articles, ce site utilise <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>, un compteur sans cookie. À chaque page ouverte, il reçoit l’adresse et le titre de la page, le site d’où vous venez, le type de navigateur et de système et la largeur de l’écran. Il compte aussi les demandes d’appel, ouvertes ou envoyées, sans votre numéro.</p>
       <p>Il n’en garde que des <strong>totaux</strong>, par exemple «&#8239;40 visites depuis la Martinique&#8239;»&#8239;: aucun profil n’est créé et rien n’est transmis à d’autres. Votre adresse IP sert uniquement à trouver votre pays et à ne pas vous compter deux fois. Elle reste en mémoire huit heures au plus et n’est jamais enregistrée.</p>
       <p>Ce service est édité en Irlande par Martin Tournoij, et ses serveurs se trouvent en Finlande et en Allemagne. Nous nous appuyons sur notre intérêt légitime à mesurer l’audience du média. Vous pouvez refuser d’être compté sur cet appareil&#8239;; ce choix est alors mémorisé dans votre navigateur&#8239;:</p>
       <p><button class="btn btn--ghost btn--sm" type="button" data-compteur-refus>Ne pas compter mes visites</button></p>
@@ -53,17 +53,17 @@
 
       <h2 id="contact">Messages que vous nous envoyez</h2>
       {% if whatsapp %}
-      <p>{% if offers_visible and devis_envoi %}Le formulaire de contact et la demande d’appel ne transmettent rien à ce site&#8239;: ils ouvrent simplement{% elif offers_visible %}Nos formulaires (contact et demandes sur les pages d’offres) ne transmettent rien à ce site&#8239;: ils ouvrent simplement{% else %}Le formulaire de contact ne transmet rien à ce site&#8239;: il ouvre simplement{% endif %} WhatsApp ou votre messagerie, au choix, avec votre message prêt à partir. Les messages que nous recevons, par e-mail ou par WhatsApp, servent uniquement à vous répondre. Ils ne sont ni vendus, ni cédés, et sont supprimés lorsqu’ils ne sont plus utiles à l’échange, au plus tard trois ans après le dernier contact.</p>
+      <p>{% if offers_visible and not appel_envoi %}Nos formulaires (contact et demande d’appel) ne transmettent rien à ce site&#8239;: ils ouvrent simplement{% else %}Le formulaire de contact ne transmet rien à ce site&#8239;: il ouvre simplement{% endif %} WhatsApp ou votre messagerie, au choix, avec votre message prêt à partir. Les messages que nous recevons, par e-mail ou par WhatsApp, servent uniquement à vous répondre. Ils ne sont ni vendus, ni cédés, et sont supprimés lorsqu’ils ne sont plus utiles à l’échange, au plus tard trois ans après le dernier contact.</p>
       <p>Si vous nous écrivez par WhatsApp, votre message passe par ce service du groupe Meta, qui applique sa propre <a href="https://www.whatsapp.com/legal/privacy-policy-eea?lang=fr" target="_blank" rel="noopener">politique de confidentialité</a>, et nous voyons votre numéro de téléphone.</p>
       {% else %}
       <p>Le formulaire de contact ne transmet rien à ce site&#8239;: il ouvre simplement votre messagerie avec votre message prêt à partir. Les e-mails que nous recevons servent uniquement à vous répondre. Ils ne sont ni vendus, ni cédés, et sont supprimés lorsqu’ils ne sont plus utiles à l’échange, au plus tard trois ans après le dernier contact.</p>
       {% endif %}
       <p>Si vous nous confiez une information en demandant l’anonymat, votre identité n’est jamais divulguée.</p>
 
-      {% if devis_envoi %}
-      <h2 id="devis">Demandes de devis</h2>
-      <p>Quand vous demandez un devis, votre adresse e-mail est transmise à notre compte Google (Gmail et Google Sheets), avec l’offre choisie, la date et, s’il y a lieu, l’annonce qui vous a amené ici. Elle sert à vous envoyer automatiquement la proposition de prix que vous demandez, puis à vous recontacter à son sujet.</p>
-      <p>Elle n’est ni vendue, ni cédée. Elle est effacée dès que vous le demandez, et au plus tard trois ans après notre dernier échange. Google peut traiter ces données aux États-Unis&#8239;; il adhère au cadre de protection des données UE–États-Unis (Data Privacy Framework).</p>
+      {% if appel_envoi %}
+      <h2 id="appel">Demandes d’appel</h2>
+      <p>Quand vous demandez à être rappelé, votre numéro de téléphone est transmis à notre compte Google (Gmail et Google Sheets), avec l’offre choisie, la date et, s’il y a lieu, l’annonce qui vous a amené ici. Il sert à vous rappeler et à vous envoyer un SMS de confirmation, par l’intermédiaire de la société française Brevo.</p>
+      <p>Il n’est ni vendu, ni cédé. Il est effacé dès que vous le demandez, et au plus tard trois ans après notre dernier échange. Google peut traiter ces données aux États-Unis&#8239;; il adhère au cadre de protection des données UE–États-Unis (Data Privacy Framework).</p>
       {% endif %}
 
       <h2 id="journaux">Hébergement et journaux techniques</h2>

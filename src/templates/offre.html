@@ -2,19 +2,19 @@
 {% from 'partials/macros.html' import icon, reel, motion_link %}
 {% from 'partials/recit.html' import recit, dessin with context %}
 {% block content %}
-{# Page d'une offre (textes : src/data/offres.json). Épurée et animée : le récit, deux boutons (devis par
-   e-mail, appel), puis les vidéos qui défilent. Tout le reste est replié dans « Les détails ». Aucun prix. #}
+{# Page d'une offre (textes : src/data/offres.json). Épurée et animée : le récit, le bouton « Réserver un
+   appel », puis les vidéos qui défilent. Tout le reste est replié dans « Les détails ». Aucun prix. #}
 {% set o = page.offre %}
 {% set sujet = o.nom %}
 {% set sujet_slug = o.slug %}
-{% from 'partials/demandes.html' import boutons with context %}
+{% from 'partials/bouton-appel.html' import bouton_appel with context %}
 
 <section class="op-hero">
   <div class="container">
     <h1><span class="op-name">{{ o.etiquette or o.nom }}</span> <span class="op-words">{% for w in o.titre.split(' ') %}<span>{{ w }}</span> {% endfor %}</span></h1>
     {{ recit(o) }}
     <div class="op-buy">
-      {{ boutons(o.nom) }}
+      {{ bouton_appel(o.nom) }}
       {{ motion_link() }}
     </div>
   </div>
@@ -56,7 +56,7 @@
 <section class="op-section op-section--end" aria-labelledby="fin-title">
   <div class="container">
     <h2 class="op-title" id="fin-title">On en parle&#8239;?</h2>
-    {{ boutons(o.nom) }}
+    {{ bouton_appel(o.nom) }}
     <nav class="op-others" aria-label="Nos autres offres">
       <p>Nos autres offres</p>
       <ul>{% for x in page.autres %}<li><a href="{{ x.url }}">{{ dessin(x.dessin) }}{{ x.nom }}</a></li>{% endfor %}</ul>
@@ -66,5 +66,4 @@
 </section>
 
 {% include 'partials/appel.html' %}
-{% include 'partials/devis.html' %}
 {% endblock %}

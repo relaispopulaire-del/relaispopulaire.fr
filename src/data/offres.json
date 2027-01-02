@@ -1,7 +1,7 @@
 {
-  "_aide": "Textes des pages d'offres (/offres/…). Aucun prix ici : ce fichier est public. Les prix sont dans l'envoi automatique des propositions, sur le compte Google de Relais Populaire. visible : false = pages en ligne mais cachées (absentes du menu, du plan du site et de Google) ; true = ouvertes au public. devis, envoi : adresse de l'envoi automatique (Google Apps Script, …/exec) ; null = la demande de devis part par WhatsApp ou par e-mail. videos : pour chaque vidéo de la bande, son titre, ses images (oar1, oar2, oar3 = trois plans, oardefault = sa couverture), son lien Instagram (instagram) et ses vues (vues). recit : les scènes de l'ouverture animée. dessin : le petit dessin de la liste des offres. Dans les textes, {abonnes} est remplacé tout seul. Mode d'emploi : README, « Les pages d'offres ».",
+  "_aide": "Textes des pages d'offres (/offres/…). Aucun prix ici : ce fichier est public. Le prix se donne pendant l'appel. visible : false = pages en ligne mais cachées (absentes du menu, du plan du site et de Google) ; true = ouvertes au public. appel, envoi : adresse de l'envoi automatique (Google Apps Script, …/exec), qui note la demande d'appel et envoie le SMS de confirmation ; null = la demande part par WhatsApp ou par e-mail. videos : pour chaque vidéo de la bande, son titre, ses images (oar1, oar2, oar3 = trois plans, oardefault = sa couverture), son lien Instagram (instagram) et ses vues (vues). recit : les scènes de l'ouverture animée. dessin : le petit dessin de la liste des offres. Dans les textes, {abonnes} est remplacé tout seul. Mode d'emploi : README, « Les pages d'offres ».",
   "visible": false,
-  "devis": {"envoi": null},
+  "appel": {"envoi": null},
   "videos": {
     "JDKMpN58m28": {"titre": "La Presqu’îlienne, restaurant à Saint-Joseph", "images": ["oar2", "oar1"]},
     "SkYYoDy5how": {"titre": "Naturo Burger, au Robert", "images": ["oar2", "oar1"]},
@@ -38,7 +38,7 @@
       "nom": "Vidéo promotionnelle",
       "titre": "Faites découvrir votre activité.",
       "seo_titre": "Vidéo promotionnelle en Martinique — Relais Populaire",
-      "seo_description": "On filme votre activité en Martinique et on publie la vidéo sur nos comptes Instagram et Facebook. Tournage, montage et diffusion compris. Devis par e-mail.",
+      "seo_description": "On filme votre activité en Martinique et on publie la vidéo sur nos comptes Instagram et Facebook. Tournage, montage et diffusion compris. Réservez un appel.",
       "bande": ["JDKMpN58m28", "AoQxtFsMBWo", "HKP7180tyHM", "SkYYoDy5how", "wgPfDG4qQ_U", "unwVhGSpPLI", "uNqNWyVqh5k", "GATzIRG6JaU", "Vwu-MmL3OgE"],
       "details": [
         {
@@ -64,7 +64,7 @@
         {
           "titre": "Le paiement",
           "points": [
-            ["Le prix", "Touchez « Demander un devis » : notre proposition vous arrive par e-mail."],
+            ["Le prix", "On vous le donne pendant l’appel."],
             ["En deux fois", "La moitié pour réserver la date, l’autre moitié quand vous validez la vidéo."],
             ["La règle", "Le fichier sans filigrane et la publication viennent une fois le solde payé."]
           ]
@@ -110,7 +110,7 @@
       "nom": "Accompagnement 3 mois",
       "titre": "Nous réalisons toutes vos vidéos.",
       "seo_titre": "Accompagnement vidéo sur 3 mois en Martinique — Relais Populaire",
-      "seo_description": "Nous réalisons toutes vos vidéos en Martinique pendant 3 mois : tournage, montage et diffusion sur tous nos réseaux. Devis par e-mail.",
+      "seo_description": "Nous réalisons toutes vos vidéos en Martinique pendant 3 mois : tournage, montage et diffusion sur tous nos réseaux. Réservez un appel.",
       "bande": ["jDk1YuxvUzY", "KklL9TNjlBU", "TnXnywku4DY", "0W0E0ZFrqaE", "1rzJzIHl91w", "mgML5jDReOo", "Rz_M24952nM", "QEIlrahzFUQ", "_fcdEYBtxsE", "XsfM8NoQ_Os"],
       "details": [
         {
@@ -139,7 +139,7 @@
         {
           "titre": "Le paiement",
           "points": [
-            ["Le prix", "Touchez « Demander un devis » : notre proposition vous arrive par e-mail."],
+            ["Le prix", "On vous le donne pendant l’appel."],
             ["Un prix de lancement", "Il est réservé aux 3 premiers clients. En échange : un témoignage sincère, et votre accord pour publier vos chiffres."],
             ["En 3 ou 4 fois", "En 3 fois, au début de chaque mois. Ou en 4 fois : à la signature, au début des mois 2 et 3, puis avant la dernière vidéo. Une échéance en retard met la production en pause."]
           ]
@@ -189,7 +189,7 @@
       "nom": "Formation",
       "titre": "Devenez un pro des réseaux sociaux.",
       "seo_titre": "Formation vidéo et réseaux sociaux en Martinique — Relais Populaire",
-      "seo_description": "Apprenez à filmer, monter et publier vos vidéos avec votre téléphone : un mois de formation individuelle en Martinique, programme complet. Devis par e-mail.",
+      "seo_description": "Apprenez à filmer, monter et publier vos vidéos avec votre téléphone : un mois de formation individuelle en Martinique, programme complet. Réservez un appel.",
       "bande": ["DwVHulP6ogo", "SkYYoDy5how", "HKP7180tyHM", "AoQxtFsMBWo", "GATzIRG6JaU", "JDKMpN58m28", "unwVhGSpPLI", "3CqcMVc-QH8"],
       "details": [
         {
@@ -252,7 +252,7 @@
         {
           "titre": "Le paiement",
           "points": [
-            ["Le prix", "Touchez « Demander un devis » : notre proposition vous arrive par e-mail."],
+            ["Le prix", "On vous le donne pendant l’appel."],
             ["En deux fois", "La moitié pour réserver les dates, l’autre moitié au premier rendez-vous."],
             ["CPF, OPCO", "Cette formation ne peut pas être financée par un CPF ou un OPCO : elle se paie directement."],
             ["Après la formation", "Si vous passez à l’accompagnement dans les 30 jours après votre bilan, vous avez une réduction. Elle ne se cumule pas avec le prix de lancement."]
@@ -291,7 +291,7 @@
       "nom": "Stratégie et réseau",
       "titre": "Restez visible toute l’année.",
       "seo_titre": "Stratégie de communication en Martinique — Relais Populaire",
-      "seo_description": "Un plan de communication, un suivi chaque mois et des mises en relation en Martinique, sur un an. Devis par e-mail.",
+      "seo_description": "Un plan de communication, un suivi chaque mois et des mises en relation en Martinique, sur un an. Réservez un appel.",
       "bande": ["unwVhGSpPLI", "up0TO7Fk4LM", "d3ZQL_PNHEs", "Rl10t1eemM0", "uG3FjYG2hZA", "XsfM8NoQ_Os", "tFOTGJdJiH4"],
       "details": [
         {
@@ -319,7 +319,7 @@
         {
           "titre": "Le paiement",
           "points": [
-            ["Le prix", "Touchez « Demander un devis » : notre proposition vous arrive par e-mail."],
+            ["Le prix", "On vous le donne pendant l’appel."],
             ["Chaque mois", "Sur facture, au début de chaque mois, pendant 12 mois."],
             ["Un retard", "Une échéance en retard met le suivi en pause."]
           ]
@@ -355,7 +355,7 @@
       "etiquette": "Devenez sponsor de SAOUFÈ",
       "titre": "Parcourez la Martinique avec nous.",
       "seo_titre": "SAOUFÈ : la tournée des 34 communes de Martinique — Relais Populaire",
-      "seo_description": "Parcourez la Martinique avec nous : 34 communes, et un épisode à chaque étape. Devenez sponsor et faites-vous connaître tout au long du chemin. Devis par e-mail.",
+      "seo_description": "Parcourez la Martinique avec nous : 34 communes, un épisode à chaque étape. Devenez sponsor et faites-vous connaître tout au long du chemin. Réservez un appel.",
       "bande": ["E-Kr7l2KW-I", "uNqNWyVqh5k", "wgPfDG4qQ_U", "3CqcMVc-QH8", "Rz_M24952nM", "uG3FjYG2hZA", "jDk1YuxvUzY", "AoQxtFsMBWo"],
       "details": [
         {
@@ -380,7 +380,7 @@
         {
           "titre": "Le paiement",
           "points": [
-            ["Le prix", "Touchez « Demander un devis » : notre proposition vous arrive par e-mail."],
+            ["Le prix", "On vous le donne pendant l’appel."],
             ["En deux fois", "La moitié pour réserver, l’autre moitié avant la mise en ligne."]
           ]
         },

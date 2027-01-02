@@ -104,18 +104,17 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
 
 - Tout est dans `src/data/offres.json` : textes, vidéos, détails. Une page par offre
   (`/offres/<slug>.html`) et `/offres/` qui les présente toutes.
-- **Aucun prix sur le site, ni dans ce dépôt** (il est public) : le visiteur demande un devis, et la
-  proposition de prix part par e-mail. Les prix se changent dans l'envoi automatique (voir plus bas).
+- **Aucun prix sur le site, ni dans ce dépôt** (il est public) : le prix se donne pendant l'appel.
 - Principe : épuré et animé. Un titre, une image forte qui raconte l'offre (la boule verte du logo y fait
-  un voyage pendant qu'un nombre monte), deux boutons (« Demander un devis », « Réserver un appel »), puis
-  les vidéos qui défilent. Tout le reste est replié dans « Les détails ».
+  un voyage pendant qu'un nombre monte), un seul bouton (« Réserver un appel »), puis les vidéos qui
+  défilent. Tout le reste est replié dans « Les détails ».
 - `"visible": false` : les pages sont en ligne mais cachées (absentes du menu, du plan du site et de
   Google, avec la mention « Page en préparation » en bas). `true` : elles s'ouvrent au public, avec
   l'entrée « Offres » dans le menu, la liste sur la page Collaborer et le bouton sur l'accueil.
-- **Envoi automatique des devis** : `devis.envoi` reçoit l'adresse du script Google (elle finit par
-  `/exec`). Le script vit dans la feuille Google « Demandes de devis » du compte Gmail de Relais Populaire
-  (Extensions > Apps Script) : il envoie la proposition au visiteur, prévient l'équipe et note la demande
-  dans la feuille. Tant que `devis.envoi` vaut `null`, la demande part par WhatsApp ou par e-mail.
+- **Réserver un appel** : la personne laisse son numéro, rien d'autre. `appel.envoi` reçoit l'adresse du
+  script Google (elle finit par `/exec`). Le script vit dans la feuille Google « Demandes d'appel » du compte
+  Gmail de Relais Populaire (Extensions > Apps Script) : il note la demande, prévient l'équipe par e-mail et
+  envoie un SMS de confirmation. Tant que `appel.envoi` vaut `null`, la demande part par WhatsApp ou par e-mail.
 - **Ouverture animée** : `recit`, une ligne par scène (`[scène, texte]`). Scènes dessinées dans
   `partials/recit.html` : `camera`, `cadrage`, `montage`, `boutique`, `telephone`, `reseaux`, `foule` (un
   point pour mille abonnés), `courbe` et `compteur` (nombre d'abonnés), `annee` (douze mois), `carte` (le
@@ -123,7 +122,7 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
 - **Petit dessin** de la liste et de « Nos autres offres » : `dessin` (`boutique`, `camera`, `courbe`,
   `annee` ou `carte`).
 - **Téléphone réglé sans animations** (ou en économie de batterie) : tout s'affiche en simple fondu, et un
-  bouton « Voir l'animation » apparaît sous les deux autres.
+  bouton « Voir l'animation » apparaît sous l'autre.
 - **Vidéos de la bande** : la liste `videos` donne à chacune son titre, ses images (`oar1`, `oar2`,
   `oar3` : trois plans ; `oardefault` : sa couverture), et si on les connaît :
   `"instagram": "https://www.instagram.com/reel/…/"` (la carte ouvre alors Instagram) et
@@ -132,9 +131,8 @@ Site de Relais Populaire Média, publié sur GitHub Pages.
   `relaispopulaire.fr/offres/formation?campaign=linkedin`. Le mot s'ajoute à la demande du client
   (« Vu via : linkedin »). Aucun cookie.
 - **Suivre la campagne** : GoatCounter compte les visites de chaque page, par campagne, puis les fiches
-  ouvertes et les demandes envoyées (`devis-ouvert/formation`, `devis-envoye/formation`,
-  `appel-ouvert/formation`, `appel-envoye/formation`).
-- Liens qui ouvrent directement une demande : `#devis` ou `#appel` au bout de l'adresse.
+  ouvertes et les demandes envoyées (`appel-ouvert/formation`, `appel-envoye/formation`).
+- Lien qui ouvre directement la fiche : `#appel` au bout de l'adresse.
 
 ## Référencement (Google, Bing, assistants IA)
 

@@ -42,8 +42,8 @@ latest = json.loads((SRC / "data" / "latest.json").read_text(encoding="utf-8"))
 # (ni menu, ni Google, bandeau « en préparation ») ; true = ouvertes au public.
 offers = json.loads((SRC / "data" / "offres.json").read_text(encoding="utf-8"))
 OFFERS_VISIBLE = bool(offers.get("visible"))
-# Envoi automatique des propositions de prix (Google Apps Script, …/exec) ; vide : la demande part par WhatsApp ou e-mail
-QUOTES = os.environ.get("RPM_DEVIS") or (offers.get("devis") or {}).get("envoi") or ""
+# Demandes d'appel : envoi automatique (Google Apps Script, …/exec) ; vide : la demande part par WhatsApp ou e-mail
+CALLS = os.environ.get("RPM_APPEL") or (offers.get("appel") or {}).get("envoi") or ""
 
 MQ = timezone(timedelta(hours=-4))  # heure de la Martinique (UTC−4 toute l'année)
 NOW = datetime.now(MQ)
@@ -741,7 +741,7 @@ OFFER_PAGES = [{
     "type": "CollectionPage", "priority": "0.9", "crumbs": [("Nos offres", "/offres/")],
     "title": "Nos offres : vidéo, formation, stratégie — Relais Populaire",
     "description": "Vidéo promotionnelle, accompagnement, formation, stratégie, émission SAOUFÈ : cinq offres pour "
-                   "faire connaître votre activité en Martinique. Devis par e-mail.",
+                   "faire connaître votre activité en Martinique. Réservez un appel.",
 }] + [{
     **_offer_base, "tpl": "offre.html", "out": o["url"].lstrip("/"), "slug": "offre", "path": o["url"],
     "priority": "0.9", "crumbs": [("Nos offres", "/offres/"), (o["nom"], o["url"])],
@@ -1132,7 +1132,7 @@ def build():
         crowd=crowd,
         around=around,
         offers_visible=OFFERS_VISIBLE,
-        devis_envoi=QUOTES,
+        appel_envoi=CALLS,
         number=number,
         youtube_thumbs=not THUMBS,
         has_actu=bool(ACTU),
@@ -1197,7 +1197,7 @@ def build():
         htaccess = htaccess.replace("frame-src ", f"frame-src {RPM_LIVE} ", 1).replace("connect-src 'self'", f"connect-src 'self' {RPM_LIVE}", 1)
     if COUNTER:  # autorise l'envoi au compteur de visites, et rien d'autre
         htaccess = htaccess.replace("connect-src 'self'", f"connect-src 'self' {COUNTER}/count", 1)
-    if QUOTES:  # autorise l'envoi des demandes de devis au script Google, qui répond depuis un second domaine
+    if CALLS:  # autorise l'envoi des demandes d'appel au script Google, qui répond depuis un second domaine
         htaccess = htaccess.replace("connect-src 'self'", "connect-src 'self' https://script.google.com https://script.googleusercontent.com", 1)
     (DIST / ".htaccess").write_text(htaccess, encoding="utf-8")
 

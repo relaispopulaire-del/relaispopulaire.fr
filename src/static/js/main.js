@@ -575,128 +575,118 @@
   }
 
   /* ------------------------------------------------------------------
-     12. Pages d'offres : « Demander un devis » et « Réserver un appel » ouvrent chacun une petite fiche.
-         Appel : comme le formulaire de contact, la fiche prépare WhatsApp ou un e-mail.
-         Devis : l'adresse part vers l'envoi automatique (data-envoi), qui répond avec la proposition de
-         prix ; tant qu'il n'est pas branché, la demande part par WhatsApp ou par e-mail.
+     12. Pages d'offres : « Réserver un appel » ouvre une petite fiche, avec un seul champ : le numéro.
+         Il part vers l'envoi automatique (data-envoi), qui note la demande, prévient l'équipe et envoie
+         un SMS de confirmation. Tant que cet envoi n'est pas branché, la fiche prépare WhatsApp ou un e-mail.
          Lien de campagne : /offres/formation?campaign=linkedin. L'origine suit d'une offre
-         à l'autre dans l'adresse et s'ajoute au message reçu (aucun cookie).
-         Liens directs : /offres/formation#devis et /offres/formation#appel.
+         à l'autre dans l'adresse et s'ajoute à la demande (aucun cookie).
+         Lien direct vers la fiche : /offres/formation#appel.
      ------------------------------------------------------------------ */
   var campaign = new URLSearchParams(window.location.search).get('campaign') || '';
   if (!/^[\w-]{2,40}$/.test(campaign)) campaign = '';
   if (campaign) {
     $$('a[href^="/offres/"]').forEach(function (a) { a.search = '?campaign=' + campaign; });
   }
-  // Une étape franchie (fiche ouverte, demande envoyée) : comptée comme une visite, sans rien d'autre
-  var step = function (name, form, choice) {
-    var offre = choice || form.getAttribute('data-slug') || 'offres';
-    document.dispatchEvent(new CustomEvent('rpm-etape', { detail: { name: name + '/' + offre, title: name.replace('-', ' ') + ' : ' + offre } }));
+  // « +596 696 12 34 56 », « 0696123456 »… deviennent « 0696 12 34 56 ». Un numéro étranger garde son
+  // indicatif. Rien si le numéro n'est pas complet.
+  var phone = function (text) {
+    var n = text.replace(/[^\d+]/g, '').replace(/^00/, '+').replace(/^\+?(?:33|262|59[046])0?(\d{9})$/, '0$1');
+    if (/^[1-9]\d{8}$/.test(n)) n = '0' + n; // le 0 du début a été oublié
+    if (/^0[1-9]\d{8}$/.test(n)) {
+      return n.replace(/^(059[046]|0639|069[0-467]|026[239])(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4')
+        .replace(/^(0\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4 $5');
+    }
+    return /^\+[1-9]\d{7,14}$/.test(n) ? n : '';
   };
-  ['appel', 'devis'].forEach(function (name) {
-    var box = document.getElementById(name);
-    if (!box || typeof box.showModal !== 'function') return;
-    var open = function () {
-      $$('dialog[open]').forEach(function (other) { other.close(); });
-      box.showModal();
-      step(name + '-ouvert', $('form', box));
+  var setUpCall = function (box) {
+    var form = $('[data-appel-form]', box);
+    var done = $('[data-appel-ok]', box);
+    var url = form.getAttribute('data-envoi');
+    var tel = $('[name="tel"]', form);
+    var offre = form.getAttribute('data-offre');
+    // Une étape franchie (fiche ouverte, demande envoyée) : comptée comme une visite, sans rien d'autre
+    var step = function (name) {
+      var slug = form.getAttribute('data-slug') || 'offres';
+      document.dispatchEvent(new CustomEvent('rpm-etape', { detail: { name: 'appel-' + name + '/' + slug, title: 'appel ' + name + ' : ' + slug } }));
     };
-    $$('[data-' + name + ']').forEach(function (a) {
+    var open = function () {
+      box.showModal();
+      step('ouvert');
+    };
+    var showForm = function () {
+      done.hidden = true;
+      form.hidden = false;
+    };
+    $$('[data-appel]').forEach(function (a) {
       a.addEventListener('click', function (e) { e.preventDefault(); open(); });
     });
     $$('[data-close]', box).forEach(function (b) { b.addEventListener('click', function () { box.close(); }); });
     box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
-    if (window.location.hash === '#' + name) window.setTimeout(open, 0);
-  });
-  // Ouvre WhatsApp ou la messagerie, avec le message prêt à partir
-  var handOver = function (form, e, subject, lines) {
-    var text = lines.join('\n');
-    var via = (e.submitter && e.submitter.getAttribute('data-send')) || (form.getAttribute('data-wa-form') ? 'whatsapp' : 'mail');
-    if (via === 'whatsapp') {
-      window.location.href = 'https://wa.me/' + form.getAttribute('data-wa-form') + '?text=' + encodeURIComponent(text);
-      return;
-    }
-    window.location.href = 'mailto:' + form.getAttribute('data-mail-form') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
-    $('[data-form-note]', form).hidden = false;
-  };
-  var reader = function (form) {
-    var d = new FormData(form);
-    return function (name) { return (d.get(name) || '').toString().trim(); };
-  };
+    if (window.location.hash === '#appel') window.setTimeout(open, 0);
+    tel.addEventListener('input', function () { tel.setCustomValidity(''); });
 
-  var callForm = $('[data-appel-form]');
-  if (callForm) {
-    callForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var value = reader(callForm);
-      var offre = callForm.getAttribute('data-offre');
-      var lines = [
-        'Bonjour Relais Populaire, je voudrais réserver un appel au sujet de ' + (offre ? 'l’offre « ' + offre + ' »' : 'vos offres') + '.',
-        '', 'Nom : ' + value('nom'), 'Téléphone : ' + value('tel')
-      ];
-      if (value('moment')) lines.push('M’appeler : ' + value('moment'));
-      if (value('besoin')) lines.push('Besoin : ' + value('besoin'));
-      if (campaign) lines.push('Vu via : ' + campaign);
-      step('appel-envoye', callForm);
-      handOver(callForm, e, 'Réserver un appel' + (offre ? ' : ' + offre : ''), lines);
-    });
-  }
-
-  var quoteForm = $('[data-devis-form]');
-  if (quoteForm) {
-    var quoteBox = quoteForm.parentNode;
-    var quoteUrl = quoteForm.getAttribute('data-envoi');
-    var quoteOk = $('[data-devis-ok]', quoteBox);
-    quoteForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var value = reader(quoteForm);
-      var picked = $('[name="offre"]:checked', quoteForm);
-      var offre = quoteForm.getAttribute('data-offre') || (picked ? picked.getAttribute('data-nom') : '');
-      var slug = quoteForm.getAttribute('data-slug') || value('offre');
-      var email = value('email');
-      if (!quoteUrl) {
-        step('devis-envoye', quoteForm, slug);
-        handOver(quoteForm, e, 'Demande de devis : ' + offre, [
-          'Bonjour Relais Populaire, je voudrais recevoir votre proposition de prix pour l’offre « ' + offre + ' ».',
-          '', 'Mon adresse e-mail : ' + email
-        ].concat(campaign ? ['Vu via : ' + campaign] : []));
+    // Ouvre WhatsApp ou la messagerie, avec le message prêt à partir
+    var handOver = function (number, via) {
+      var text = ['Bonjour Relais Populaire, je voudrais réserver un appel au sujet de ' + (offre ? 'l’offre « ' + offre + ' »' : 'vos offres') + '.',
+        '', 'Mon numéro : ' + number].concat(campaign ? ['Vu via : ' + campaign] : []).join('\n');
+      if (via === 'whatsapp') {
+        window.location.href = 'https://wa.me/' + form.getAttribute('data-wa-form') + '?text=' + encodeURIComponent(text);
         return;
       }
-      var button = $('[data-envoyer]', quoteForm);
+      window.location.href = 'mailto:' + form.getAttribute('data-mail-form') + '?subject=' + encodeURIComponent('Réserver un appel' + (offre ? ' : ' + offre : '')) + '&body=' + encodeURIComponent(text);
+      $('[data-form-note]', form).hidden = false;
+    };
+    var send = function (number) {
+      var button = $('[data-envoyer]', form);
       var label = button.textContent;
-      var failed = $('[data-echec]', quoteForm);
-      var already = $('[data-deja]', quoteForm);
+      var failed = $('[data-echec]', form);
       var stop = window.AbortController ? new AbortController() : null;
       var timer = window.setTimeout(function () { if (stop) stop.abort(); }, 30000);
-      failed.hidden = already.hidden = true;
+      failed.hidden = true;
       button.disabled = true;
       button.textContent = 'Envoi en cours…';
-      window.fetch(quoteUrl, {
+      window.fetch(url, {
         method: 'POST',
         signal: stop ? stop.signal : undefined,
-        body: new URLSearchParams({ email: email, offre: slug, via: campaign, site: value('site') })
+        body: new URLSearchParams({ tel: number, offre: form.getAttribute('data-slug'), via: campaign, site: $('[name="site"]', form).value })
       }).then(function (answer) { return answer.json(); }).then(function (answer) {
-        if (answer.raison === 'deja') { already.hidden = false; return; }
         if (!answer.ok) throw new Error(answer.raison || 'refus');
-        $('[data-devis-mail]', quoteOk).textContent = email;
-        quoteForm.hidden = true;
-        quoteOk.hidden = false;
-        quoteOk.focus();
-        step('devis-envoye', quoteForm, slug);
+        $('[data-appel-tel]', done).textContent = number.replace(/ /g, '\u00a0');
+        $('[data-appel-sms]', done).hidden = !answer.sms;
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+        step('envoye');
       }).catch(function () { failed.hidden = false; }).then(function () {
         window.clearTimeout(timer);
         button.disabled = false;
         button.textContent = label;
       });
+    };
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var number = phone(tel.value);
+      if (!number) {
+        tel.setCustomValidity('Vérifiez ce numéro. Exemple : 0696 12 34 56. Pour un numéro étranger, commencez par +.');
+        tel.reportValidity();
+        return;
+      }
+      if (url) { send(number); return; }
+      step('envoye');
+      handOver(number, (e.submitter && e.submitter.getAttribute('data-send')) || (form.hasAttribute('data-wa-form') ? 'whatsapp' : 'mail'));
     });
-    // Rouverte après un envoi, la fiche repart du début
-    quoteBox.addEventListener('close', function () {
-      if (!quoteOk || quoteOk.hidden) return;
-      quoteOk.hidden = true;
-      quoteForm.hidden = false;
-      quoteForm.reset();
-    });
-  }
+    if (done) {
+      $('[data-corriger]', done).addEventListener('click', function () { showForm(); tel.focus(); tel.select(); });
+      // Rouverte après un envoi, la fiche repart du début
+      box.addEventListener('close', function () {
+        if (done.hidden) return;
+        showForm();
+        form.reset();
+      });
+    }
+  };
+  var callBox = document.getElementById('appel');
+  if (callBox && typeof callBox.showModal === 'function') setUpCall(callBox);
 
   /* ------------------------------------------------------------------
      13. Pages d'offres : l'ouverture animée (gabarit : partials/recit.html).

@@ -2,16 +2,16 @@
 {% from 'partials/macros.html' import icon, reel, offer_rows, motion_link with context %}
 {% block content %}
 {# Toutes les offres (src/data/offres.json). Même principe que chaque page : les dessins apparaissent l'un
-   après l'autre, deux boutons (devis, appel), puis les vidéos qui défilent. #}
+   après l'autre, le bouton « Réserver un appel », puis les vidéos qui défilent. #}
 {% set sujet = '' %}
 {% set sujet_slug = '' %}
-{% from 'partials/demandes.html' import boutons with context %}
+{% from 'partials/bouton-appel.html' import bouton_appel with context %}
 
 <section class="op-hero op-hero--list">
   <div class="container op-narrow">
     <h1 class="op-words"><span>Nos</span> <span>offres</span></h1>
     {{ offer_rows(offers) }}
-    {{ boutons('') }}
+    {{ bouton_appel('') }}
     {{ motion_link() }}
   </div>
 </section>
@@ -26,5 +26,4 @@
 </section>
 
 {% include 'partials/appel.html' %}
-{% include 'partials/devis.html' %}
 {% endblock %}
